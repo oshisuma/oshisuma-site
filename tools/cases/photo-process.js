@@ -20,13 +20,21 @@
   }
 
   // spec: { mode: 'fit', maxW, maxH } … 縦横比を保って枠に収める（拡大はしない）
+  //       { mode: 'contain', w, h } … 指定の大きさの枠に、写真全体を縦横比を保って収める（切り抜かない。余白は白）
   //       { mode: 'cover', w, h, focusX, focusY } … 指定の大きさで切り抜く（focus は 0〜1、既定は中央）
+  // 返す値：sx〜sh … 元の写真のどこを使うか／dx〜dh … できあがりの画像のどこに描くか（省略時は全面）
   function layout(bw, bh, spec) {
     if (spec.mode === 'fit') {
       const scale = Math.min(1, spec.maxW / bw, spec.maxH / bh);
       const w = Math.round(bw * scale);
       const h = Math.round(bh * scale);
-      return { w, h, sx: 0, sy: 0, sw: bw, sh: bh };
+      return { w, h, sx: 0, sy: 0, sw: bw, sh: bh, dx: 0, dy: 0, dw: w, dh: h };
+    }
+    if (spec.mode === 'contain') {
+      const scale = Math.min(spec.w / bw, spec.h / bh);
+      const dw = Math.max(1, Math.round(bw * scale));
+      const dh = Math.max(1, Math.round(bh * scale));
+      return { w: spec.w, h: spec.h, sx: 0, sy: 0, sw: bw, sh: bh, dx: Math.floor((spec.w - dw) / 2), dy: Math.floor((spec.h - dh) / 2), dw, dh };
     }
     const target = spec.w / spec.h;
     let sw = bw;
@@ -36,7 +44,7 @@
     const fy = spec.focusY == null ? 0.5 : spec.focusY;
     const sx = Math.min(Math.max(bw * fx - sw / 2, 0), bw - sw);
     const sy = Math.min(Math.max(bh * fy - sh / 2, 0), bh - sh);
-    return { w: spec.w, h: spec.h, sx, sy, sw, sh };
+    return { w: spec.w, h: spec.h, sx, sy, sw, sh, dx: 0, dy: 0, dw: spec.w, dh: spec.h };
   }
 
   function toBlob(canvas, type, quality) {
@@ -176,7 +184,9 @@
   const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
   // 写真全体に同じ調整をする（部分的な描き足し・消去はしない）。強さには上限がある
-  function enhance(canvas, exclude) {
+  // mode … 'tone'＝明るさ・コントラスト・ホワイトバランス・色味だけ（ノイズ・鮮明度の処理はしない。--owner-check の公開用コピー）
+  //         それ以外＝従来どおり（ノイズをならし、輪郭を少しだけ鮮明に）
+  function enhance(canvas, exclude, mode) {
     const w = canvas.width, h = canvas.height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const img = ctx.getImageData(0, 0, w, h);
@@ -206,7 +216,7 @@
     // 差が大きい（輪郭・傷・割れなど）ところはそのまま少しだけくっきりさせる
     const src = new Uint8ClampedArray(d);
     const W4 = w * 4;
-    for (let y = 1; y < h - 1; y++) {
+    for (let y = 1; mode !== 'tone' && y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         const i = y * W4 + x * 4;
         for (let c = 0; c < 3; c++) {
@@ -227,7 +237,7 @@
     if (after.noise > before.noise * 1.25 + 0.05) problems.push('ざらつきが目立つ');
     if (Math.abs(after.mean - 0.47) > Math.abs(before.mean - 0.47) + 0.03) problems.push('明るさが不自然になる');
     const summary = (s) => ({ mean: +s.mean.toFixed(3), contrast: +s.contrast.toFixed(3), clipLow: +s.clipLow.toFixed(4), clipHigh: +s.clipHigh.toFixed(4), cast: +s.cast.toFixed(4), sharp: +s.sharp.toFixed(2), noise: +s.noise.toFixed(2) });
-    const quality = { applied: !problems.length, problems, before: summary(before), after: summary(after), settings: { lo: +lo.toFixed(1), hi: +hi.toFixed(1), gamma: +gamma.toFixed(3), gains: gains.map((g) => +g.toFixed(3)), saturation: sat } };
+    const quality = { applied: !problems.length, problems, mode: mode === 'tone' ? 'tone' : 'full', before: summary(before), after: summary(after), settings: { lo: +lo.toFixed(1), hi: +hi.toFixed(1), gamma: +gamma.toFixed(3), gains: gains.map((g) => +g.toFixed(3)), saturation: sat } };
     if (quality.applied) ctx.putImageData(img, 0, 0);
     return quality;
   }
@@ -322,7 +332,7 @@
       if (!(src instanceof HTMLCanvasElement)) src = canvasOf(src);
       // 処理した部分（塗りつぶし・ぼかし）は、画質の計算から除く
       const ex = mapped.map((q) => ({ x0: q.x * src.width, y0: q.y * src.height, x1: (q.x + q.w) * src.width, y1: (q.y + q.h) * src.height }));
-      quality = enhance(src, ex);
+      quality = enhance(src, ex, opts.enhance === 'tone' ? 'tone' : 'full');
     }
     const W = src.width, H = src.height;
     const rg = region || { x: 0, y: 0, w: 1, h: 1 };
@@ -342,14 +352,16 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, l.w, l.h);
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(src, l.sx, l.sy, l.sw, l.sh, 0, 0, l.w, l.h);
-      // 処理した部分が、この画像のどこに写っているか（切り抜きで外れた部分は除く）
+      ctx.drawImage(src, l.sx, l.sy, l.sw, l.sh, l.dx, l.dy, l.dw, l.dh);
+      // 処理した部分が、この画像のどこに写っているか（切り抜きで外れた部分は除く。余白を付けたときは描いた位置に合わせる）
       const redacted = mapped.map((q) => {
         if (!(q.w > 0 && q.h > 0)) return null;
         const x0 = Math.max(q.x * W, l.sx), y0 = Math.max(q.y * H, l.sy);
         const x1 = Math.min((q.x + q.w) * W, l.sx + l.sw), y1 = Math.min((q.y + q.h) * H, l.sy + l.sh);
         if (x1 <= x0 || y1 <= y0) return null;
-        return { x: (x0 - l.sx) / l.sw, y: (y0 - l.sy) / l.sh, w: (x1 - x0) / l.sw, h: (y1 - y0) / l.sh, method: q.method || 'fill' };
+        const px = (v) => (l.dx + (v - l.sx) / l.sw * l.dw) / l.w;
+        const py = (v) => (l.dy + (v - l.sy) / l.sh * l.dh) / l.h;
+        return { x: px(x0), y: py(y0), w: px(x1) - px(x0), h: py(y1) - py(y0), method: q.method || 'fill' };
       }).filter(Boolean);
       for (const f of r.formats) {
         const b = await toBlob(canvas, f.type, f.quality);

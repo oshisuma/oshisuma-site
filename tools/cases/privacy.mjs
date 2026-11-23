@@ -11,7 +11,7 @@
 //       "crop": { "x": 0, "y": 0, "w": 1, "h": 1 } | null,          // 必要な部分だけを使う（0〜1・写真の向きを直した後）
 //       "redact": [{ "x": 0.1, "y": 0.2, "w": 0.3, "h": 0.1, "method": "fill" | "blur", "reason": "背景の書類" }],
 //       "rotate": 0,                 // 傾きの修正（度・時計回りが正・-8〜8）。省略は 0
-//       "enhance": "auto" | "off",   // 画質の補正（明るさ・色味・ノイズ・鮮明度）。省略は auto（補正で悪くなる写真は自動で補正しない）
+//       "enhance": "auto" | "tone" | "off",   // 画質の補正（auto＝明るさ・色味・ノイズ・鮮明度／tone＝明るさ・色味だけ）。省略は auto（補正で悪くなる写真は自動で補正しない）
 //       "note": "判断のメモ（個人情報そのものは書かない）"
 //     }
 //   }
@@ -46,7 +46,7 @@ export function loadPrivacy(file, reportId) {
       if (!rectOk(r) || !['fill', 'blur'].includes(r.method) || !r.reason) bad(`${id} の処理の範囲・方法・理由`);
     }
     if (e.rotate != null && !(typeof e.rotate === 'number' && Math.abs(e.rotate) <= 8)) bad(`${id} の傾きの修正（-8〜8度）`);
-    if (e.enhance != null && !['auto', 'off'].includes(e.enhance)) bad(`${id} の画質の補正（auto か off）`);
+    if (e.enhance != null && !['auto', 'tone', 'off'].includes(e.enhance)) bad(`${id} の画質の補正（auto・tone・off のどれか）`);
     if (e.status === 'processed' && !(e.redact || []).length && !e.crop) bad(`${id} は「処理して公開」なのに、処理の内容がありません`);
     if (e.status === 'ok' && ((e.redact || []).length || e.crop)) bad(`${id} は「処理不要」なのに、処理の内容があります`);
   }
@@ -64,7 +64,8 @@ export function privacyFor(privacy, id, file) {
     crop: e.crop || null,
     redactions: (e.redact || []).map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, method: r.method })),
     // 仕上げ（傾きの修正・画質の補正）。事実に関わる部分を描き換える処理はない（写真全体に同じ調整だけ）
-    opts: { rotate: e.rotate || 0, enhance: e.enhance !== 'off' }
+    // tone＝明るさ・色味だけの軽い補正（--owner-check の公開用コピー）
+    opts: { rotate: e.rotate || 0, enhance: e.enhance === 'off' ? false : e.enhance === 'tone' ? 'tone' : true }
   };
 }
 
