@@ -70,7 +70,7 @@ GitHub Actions（30分ごと・main のワークフローだけ・プルリク�
 2. 承認画面のエディタで `createHandoffKey()` を実行（署名の鍵をスクリプトプロパティ `HANDOFF_HMAC_KEY` に作る）。
 3. 承認画面のエディタで `setupCloudHandoff('<サービスアカウントのメールアドレス>')` を実行（approved フォルダだけを閲覧者として共有。フォルダIDが表示される）。
 4. GitHub の Environment「case-handoff」（main だけに限定）に秘密の設定を入れる：
-   `GDRIVE_SA_KEY`（鍵のJSON）・`CASE_APPROVED_FOLDER_ID`・`CASE_HANDOFF_HMAC_KEY`（2 と同じ値）・`CASE_APPROVER_SHA256`（承認者のメールアドレスを小文字にした SHA-256）。
+   `GDRIVE_SA_KEY`（鍵のJSON）・`CASE_APPROVED_FOLDER_ID`・`CASE_HANDOFF_HMAC_KEY`（2 と同じ値）・`CASE_APPROVER_SHA256`（承認者のメールアドレスの SHA-256。`node tools/cases/approver-hash.mjs <メールアドレス>` で作る）。
 5. 承認画面のスクリプトプロパティ `CASE_PR_NOTICE` を `on` にする。
 6. この変更を clasp push（承認画面）・main に統合（`case-handoff.yml`）すると動き始める。
 

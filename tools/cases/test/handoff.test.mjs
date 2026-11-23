@@ -69,6 +69,14 @@ test('readSet：署名を求めたときは署名がない公開セットを止�
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('承認者の SHA-256：大文字・空白の違いは同じ値。メールアドレスでないものは止める', async () => {
+  const { approverHashes } = await import('../approver-hash.mjs');
+  assert.equal(approverHashes([' Owner@Example.invalid ']), emailHash(OWNER));
+  assert.equal(approverHashes([OWNER, 'b@example.invalid']).split(',').length, 2);
+  assert.throws(() => approverHashes(['not-an-email']), /メールアドレス/);
+  assert.throws(() => approverHashes([]), /メールアドレス/);
+});
+
 test('ownerPrivacy：加工なし（ぼかし・切り抜きなし）で、明るさ・色味の軽い補正（tone）だけ', () => {
   const c = cand();
   const p = ownerPrivacy(c, [{ id: 'p1', buf: photos.p1 }, { id: 'p2', buf: photos.p2 }], { approverHashes: hashes });
