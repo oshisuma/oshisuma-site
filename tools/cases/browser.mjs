@@ -45,8 +45,9 @@ export async function startBrowser() {
   const args = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-features=Translate',
     `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'];
-  // GitHub Actions など root で動く Linux では、Chrome のサンドボックスが使えないことがある
-  if (process.platform === 'linux' && process.getuid && process.getuid() === 0) args.unshift('--no-sandbox');
+  // GitHub Actions（Ubuntu 24 以降）や root で動く Linux では、Chrome のサンドボックスが起動できない（OS の制限）。
+  // そこでは --no-sandbox を使う。対象は承認済みの写真だけで、ブラウザはネットに接続しない（about:blank のみ）
+  if (process.platform === 'linux' && (process.env.CI || process.env.GITHUB_ACTIONS || (process.getuid && process.getuid() === 0))) args.unshift('--no-sandbox');
   const proc = spawn(executable, args, { stdio: 'ignore' });
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const cleanup = () => {

@@ -39,12 +39,14 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
     const bare = join(tmp, 'origin.git');
     const site = join(tmp, 'site');
     g(tmp, ['init', '--quiet', '--bare', bare]);
-    g(tmp, ['clone', '--quiet', '--no-hardlinks', ROOT, site]);
+    g(tmp, ['clone', '--quiet', '--no-hardlinks', '--no-checkout', ROOT, site]);
+    // 今の記録（HEAD）を取り込む。GitHub Actions の PR では HEAD がブランチ名のない記録（merge の記録）なので、clone だけでは中身が入らない
+    g(site, ['fetch', '--quiet', ROOT, 'HEAD']);
     const changed = execFileSync('git', ['status', '--porcelain', '-uall'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''));
     for (const f of changed) if (existsSync(join(ROOT, f))) { mkdirSync(dirname(join(site, f)), { recursive: true }); cpSync(join(ROOT, f), join(site, f)); }
     g(site, ['config', 'user.name', 'e2e-test']);
     g(site, ['config', 'user.email', 'e2e-test@example.invalid']);
-    g(site, ['checkout', '--quiet', '-B', 'main']);
+    g(site, ['checkout', '--quiet', '-f', '-B', 'main', 'FETCH_HEAD']);
     g(site, ['add', '-A']);
     g(site, ['commit', '--quiet', '--allow-empty', '-m', 'e2e: 作業中のコードを main にする（一時リポジトリだけ）']);
     g(site, ['remote', 'set-url', 'origin', bare]);
