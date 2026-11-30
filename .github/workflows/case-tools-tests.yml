@@ -33,6 +33,6 @@ jobs:
         # 失敗したら、失敗したテストと理由を注釈（annotation）として表示する（ログインなしで見られるように）
         run: |
           set -o pipefail
-          if node --test --test-reporter=spec tools/cases/test/ 2>&1 | tee "$RUNNER_TEMP/test.log"; then exit 0; fi
+          if node --test --test-reporter=spec "tools/cases/test/*.test.mjs" 2>&1 | tee "$RUNNER_TEMP/test.log"; then exit 0; fi
           grep -E "✖|Error|error:|expected|actual" "$RUNNER_TEMP/test.log" | head -n 20 | while IFS= read -r line; do echo "::error::${line}"; done
           exit 1
