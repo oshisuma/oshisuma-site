@@ -1,0 +1,56 @@
+name: Case handoff (approved repair cases to preview PR)
+
+# 承認画面で承認された修理事例（Googleドライブ approved フォルダの公開セット）を取りに行き、
+# 作業用ブランチ・Cloudflare のプレビュー・GitHubのレビュー（PR）を自動で作る。
+# - main には書き込まない。本番公開は、オーナーが PR を承認・統合したときだけ
+# - 公開セット（報告・元の写真）はリポジトリに入れない（ランナーの一時フォルダで使って消す）
+# - 秘密の設定は Environment「case-handoff」（main からの実行に限定）から読む。プルリクエストでは動かない
+# - 止まったものがあれば、この実行は「失敗」になり、GitHub からメールで知らせが届く
+
+on:
+  schedule:
+    # 30分ごと（GitHub の混雑で数分遅れることがある）
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write        # 作業用ブランチ・記録用ブランチ（case-handoff-state）を送る
+  pull-requests: write   # PR を作る
+  issues: write          # PR に目印（case-auto）を付ける
+
+concurrency:
+  group: case-handoff
+  cancel-in-progress: false
+
+jobs:
+  handoff:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: case-handoff
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Handoff approved cases
+        env:
+          GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
+          CASE_APPROVED_FOLDER_ID: ${{ secrets.CASE_APPROVED_FOLDER_ID }}
+          CASE_HANDOFF_HMAC_KEY: ${{ secrets.CASE_HANDOFF_HMAC_KEY }}
+          CASE_APPROVER_SHA256: ${{ secrets.CASE_APPROVER_SHA256 }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PHOTO_BROWSER_PATH: /usr/bin/google-chrome
+        run: node tools/cases/cloud-handoff.mjs

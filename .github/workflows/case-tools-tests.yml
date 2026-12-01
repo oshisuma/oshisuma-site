@@ -1,0 +1,38 @@
+name: Case tools tests
+
+# 修理事例の自動化ツールのテスト（架空データだけ）。秘密の設定は使わない・何も送らない（読み取りの権限だけ）
+on:
+  pull_request:
+    paths:
+      - "tools/cases/**"
+      - ".github/workflows/case-*.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run tests
+        env:
+          PHOTO_BROWSER_PATH: /usr/bin/google-chrome
+        # 失敗したら、失敗したテストと理由を注釈（annotation）として表示する（ログインなしで見られるように）
+        run: |
+          set -o pipefail
+          if node --test --test-reporter=spec "tools/cases/test/*.test.mjs" 2>&1 | tee "$RUNNER_TEMP/test.log"; then exit 0; fi
+          grep -E "✖|Error|error:|expected|actual" "$RUNNER_TEMP/test.log" | head -n 20 | while IFS= read -r line; do echo "::error::${line}"; done
+          exit 1

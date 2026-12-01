@@ -9,10 +9,11 @@ export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 5;
 
 // 公開用に作る画像の種類（HP記事用・一覧用・Google投稿用）
+// 一覧用・Google投稿用も、写真の中央を切り抜かない（contain：写真全体を枠に収め、余白は白）。修理した箇所が欠けないようにする
 export const RENDITIONS = [
   { key: 'main', spec: { mode: 'fit', maxW: 900, maxH: 1250 }, formats: [{ type: 'image/jpeg', quality: 0.82 }, { type: 'image/webp', quality: 0.8 }] },
-  { key: 'card', spec: { mode: 'cover', w: 800, h: 600 }, formats: [{ type: 'image/jpeg', quality: 0.8 }, { type: 'image/webp', quality: 0.78 }] },
-  { key: 'gbp', spec: { mode: 'cover', w: 1200, h: 900 }, formats: [{ type: 'image/jpeg', quality: 0.85 }] }
+  { key: 'card', spec: { mode: 'contain', w: 800, h: 600 }, formats: [{ type: 'image/jpeg', quality: 0.8 }, { type: 'image/webp', quality: 0.78 }] },
+  { key: 'gbp', spec: { mode: 'contain', w: 1200, h: 900 }, formats: [{ type: 'image/jpeg', quality: 0.85 }] }
 ];
 // 重さの上限（バイト）。Google投稿の写真は 10KB以上5MB以下
 export const SIZE_LIMITS = {

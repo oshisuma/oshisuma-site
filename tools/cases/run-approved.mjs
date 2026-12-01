@@ -1,5 +1,8 @@
 // 公開セット（承認画面が作る1ファイル）から、HPのプレビューまでを1回で行う
-//   node tools/cases/run-approved.mjs [--set <公開セット（…-set.json）>] [--push] [--work <作業フォルダ>] [--no-git]
+//   node tools/cases/run-approved.mjs [--set <公開セット（…-set.json）>] --privacy <写真のプライバシー確認> [--push] [--work <作業フォルダ>] [--no-git]
+//
+//   --privacy   … AI（Claude Code）が写真を見て作った「写真のプライバシー確認」ファイル（必須）。
+//                 公開OKの写真すべてについて、処理不要／塗りつぶし・ぼかし・切り抜き／公開しない を決めたもの（tools/cases/privacy.mjs）
 //
 //   --set 省略時 … このパソコンの「ダウンロード」フォルダで、いちばん新しい …-set.json を使う
 //   --push      … 作業用ブランチを GitHub に送り、Cloudflare のプレビューができるまで待って URL を表示する
@@ -25,6 +28,8 @@ import { join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, SITE, CASES_URL, fingerprint, hpTitle } from './lib.mjs';
 import { isPublishable } from './photos.mjs';
+import { loadPrivacy, CHECK_ITEMS } from './privacy.mjs';
+import { verifySetSignature, assertPhotoSafety } from './handoff.mjs';
 
 export const PAGES_PROJECT = 'oshisuma-site';
 
@@ -50,14 +55,25 @@ export function newestSet(dir = join(homedir(), 'Downloads')) {
   return files[0] || null;
 }
 
+// 承認者（メールアドレスの SHA-256・カンマ区切り）。GitHub の秘密の設定 CASE_APPROVER_SHA256 から渡す
+export function approverHashesFromEnv(env = process.env) {
+  const list = String(env.CASE_APPROVER_SHA256 || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[0-9a-f]{64}$/.test(s));
+  return list.length ? list : null;
+}
+
 // 公開セットを読み、承認と写真を確かめる（読むだけ）
-export function readSet(file) {
+// opts.hmacKey … 署名を確かめる鍵（あれば必ず確かめる）／opts.requireSignature … 署名がなければ止める
+// opts.approverHashes … 承認者の確認（assertPhotoSafety）
+export function readSet(file, opts = {}) {
   const s = JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
   if (s.exportVersion !== 1 || s.setVersion !== 1 || !Array.isArray(s.candidates) || !Array.isArray(s.photos)) throw new Error('公開セットの形式が正しくありません（承認画面の「公開セットをダウンロード」のファイルを使ってください）。');
+  if (opts.requireSignature || opts.hmacKey) verifySetSignature(s, opts.hmacKey);
   if (s.candidates.length !== 1) throw new Error('公開セットには、報告が1件だけ入っている必要があります。');
   const c = s.candidates[0];
   const r = c.report;
   if (!r || r.reportId !== c.reportId || !r.drafts || !r.drafts.hp) throw new Error('公開セットの報告データが正しくありません。');
+  // 保留中の記事は公開しない
+  if (r.hold && r.hold.on) throw new Error('この記事は保留中です（承認画面で保留を解除し、承認し直してください）。');
   // 承認：HP記事は必須。Google最新情報・写真一覧は、承認済みなら内容が変わっていないこと
   const a = c.approval || {};
   if (!a.hp || a.hp.state !== 'approved') throw new Error('HP記事が承認済みではありません。');
@@ -73,6 +89,11 @@ export function readSet(file) {
   if (missing.length) throw new Error(`「公開OK」の写真 ${missing.join('・')} が公開セットに入っていません。`);
   if (extra.length) throw new Error(`「公開OK」ではない写真 ${extra.join('・')} が公開セットに入っています（使いません）。`);
   if (new Set(got).size !== got.length) throw new Error('同じ写真が2つ入っています。');
+  // AIの写真チェックで警告がある写真は、オーナーが警告を確認して「公開OK」にしたものだけ
+  const unchecked = r.media.filter((m) => got.includes(m.id) && m.aiCheck && (m.aiCheck.concerns || []).length && !m.warningsCheckedAt).map((m) => m.id);
+  if (unchecked.length) throw new Error(`写真 ${unchecked.join('・')} にはAIの警告があり、オーナーの確認の記録がありません（承認画面で確認してください）。`);
+  // AIの写真チェックが未実施・失敗・結果不明の写真は使わない。オーナー本人の「公開OK」の記録も確かめる
+  assertPhotoSafety(c, got, { approverHashes: opts.approverHashes || null });
   const photos = s.photos.map((p) => {
     if (p.reportId !== c.reportId) throw new Error(`写真 ${p.id} が別の報告のものです。`);
     if (!new RegExp(`^${p.id}\\.(jpe?g|png|heic|webp)$`, 'i').test(p.name || '')) throw new Error(`写真 ${p.id} のファイル名が正しくありません。`);
@@ -82,6 +103,27 @@ export function readSet(file) {
     return { id: p.id, name: p.name, buf };
   });
   return { set: s, candidate: c, photos };
+}
+
+// オーナーの確認（承認画面で「公開OK」・AIの警告の確認）から、写真の確認の内容を作る
+// - 確認項目（CHECK_ITEMS）は、AIの写真チェックが実際に行われ（同じ項目を見るよう指示している）、
+//   その結果を見てオーナー本人が「公開OK」にした写真だけに付ける（assertPhotoSafety を通らない写真は止める）
+// - 写真は加工しない：塗りつぶし・ぼかし・切り抜き・傾きの修正はしない。
+//   公開用のコピーだけ、サイズの変換・撮影情報の削除・明るさと色味の軽い補正（tone：悪くなる写真は補正しない）を行う。元の写真はそのまま
+export function ownerPrivacy(c, photos, opts = {}) {
+  const r = c.report;
+  assertPhotoSafety(c, photos.map((p) => p.id), opts);
+  const out = { reportId: c.reportId, version: 1, checkedBy: 'AIの写真チェック＋オーナー（承認画面で確認して公開OK）', checkedAt: (c.approval.hp && c.approval.hp.at) || '', photos: {} };
+  for (const p of photos) {
+    const m = r.media.find((x) => x.id === p.id);
+    if (!m || !isPublishable(m)) throw new Stop(`写真 ${p.id} はオーナーの「公開OK」になっていません。`);
+    out.photos[p.id] = {
+      sha256: createHash('sha256').update(p.buf).digest('hex'), status: 'ok', checked: CHECK_ITEMS.slice(),
+      crop: null, redact: [], rotate: 0, enhance: opts.enhance === 'off' ? 'off' : 'tone',
+      note: (m.aiCheck.concerns || []).length ? 'AIの警告をオーナーが確認して公開OK' : 'AIの警告なし・オーナーが確認して公開OK'
+    };
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- 実行
@@ -119,11 +161,16 @@ export async function main(argv) {
   const step = (s) => console.log(`\n■ ${s}`);
 
   step('1. 公開セットの確認');
+  // --require-signature … 承認画面の署名がない公開セットは使わない（GitHub Actions での自動実行は必ずこれ）
+  const requireSignature = argv.includes('--require-signature');
+  if (requireSignature && !opt('--set')) stop('--require-signature のときは --set で公開セットを指定してください。');
   const setFile = opt('--set') ? resolve(opt('--set')) : newestSet();
   if (!setFile || !existsSync(setFile)) stop('公開セットが見つかりません。承認画面の「公開セットをダウンロード」でダウンロードしてください。');
-  console.log(`  ファイル：${setFile}`);
+  console.log(`  ファイル：${setFile.split(/[\\/]/).pop()}`);
+  const safetyOpts = { approverHashes: approverHashesFromEnv() };
+  if (requireSignature && !safetyOpts.approverHashes) stop('承認者の登録（CASE_APPROVER_SHA256）がないため、自動では進めません。');
   let read;
-  try { read = readSet(setFile); } catch (e) { stop(e.message); }
+  try { read = readSet(setFile, { ...safetyOpts, requireSignature, hmacKey: process.env.CASE_HANDOFF_HMAC_KEY || '' }); } catch (e) { stop(e.message); }
   const { candidate: c, photos } = read;
   const r = c.report;
   const id = c.reportId;
@@ -136,10 +183,34 @@ export async function main(argv) {
     const before = JSON.parse(readFileSync(recFile, 'utf8'));
     if (before.publishLog && before.publishLog.hp && before.publishLog.hp.fp === c.approval.hp.fp) stop('この内容はすでに公開済みです（何もしません）。');
   }
+  // 写真のプライバシー確認（必須）：公開OKの写真すべてを、この写真そのもの（SHA-256）で確認してあること
+  // --owner-check … オーナーが承認画面で写真を確認して「公開OK」にした判断をそのまま使う（写真は加工しない：
+  //                 塗りつぶし・ぼかし・切り抜き・傾きの修正・画質の補正をしない。サイズの変換と撮影情報の削除だけ）
+  const ownerCheck = argv.includes('--owner-check');
+  if (ownerCheck && opt('--privacy')) stop('--owner-check と --privacy は一緒に使えません。');
+  // 写真の自動加工（塗りつぶし・ぼかし・切り抜き）は、オーナーの決定（2026-11）で使わない。
+  // 古い --privacy の方法は、OSHISUMA_ALLOW_PHOTO_EDITS=yes を明示したときだけ（自動実行では使わない）
+  if (!ownerCheck && process.env.OSHISUMA_ALLOW_PHOTO_EDITS !== 'yes') stop('写真は加工しない方針のため、--owner-check で実行してください（--privacy の写真加工は使いません）。');
+  if (!ownerCheck && requireSignature) stop('自動実行では写真を加工しません（--owner-check を使います）。');
+  let privacyFile = opt('--privacy') ? resolve(opt('--privacy')) : null;
+  let privacy;
+  if (ownerCheck) {
+    try { privacy = ownerPrivacy(c, photos, { ...safetyOpts, enhance: argv.includes('--no-tone') ? 'off' : 'tone' }); } catch (e) { stop(e.message); }
+  } else {
+    if (!privacyFile || !existsSync(privacyFile)) stop('写真のプライバシー確認ファイル（--privacy）がありません。公開OKの写真を確認して処理の内容を決めるか、--owner-check（オーナーの確認だけ・加工なし）で実行してください。');
+    try { privacy = loadPrivacy(privacyFile, id); } catch (e) { stop(e.message); }
+  }
+  for (const p of photos) {
+    const e = privacy.photos[p.id];
+    if (!e) stop(`写真 ${p.id} のプライバシー確認がありません（確認していない写真は公開しません）。`);
+    if (createHash('sha256').update(p.buf).digest('hex') !== e.sha256) stop(`写真 ${p.id} が、プライバシー確認をした写真と違います。`);
+    if (e.status === 'unsafe') stop(`写真 ${p.id} は、個人情報を安全に処理できないため公開しません。承認画面でこの写真を「使わない」にしてから、承認し直してください。`);
+  }
   const title = hpTitle(hp);
   console.log(`  ○ ${title}（報告ID ${id}・版${c.revision}）`);
   console.log(`  ○ 承認：HP記事 承認済み／Google最新情報 ${c.approval.gbp ? c.approval.gbp.state : '-'}／Google写真一覧 ${c.approval.gbpPhotos ? c.approval.gbpPhotos.state : '-'}（承認後の変更なし）`);
   console.log(`  ○ 写真：公開OKの ${photos.map((p) => p.id).join('・')}（${photos.length}枚・壊れていない）`);
+  console.log(`  ○ 写真のプライバシー確認：${photos.map((p) => `${p.id}＝${{ ok: '処理不要', processed: '処理して公開' }[privacy.photos[p.id].status]}`).join('・')}`);
   console.log(`  ○ 掲載日：${hp.date}　記事のURL：${SITE}${CASES_URL}${hp.slug}/`);
 
   let branch = null;
@@ -164,10 +235,14 @@ export async function main(argv) {
   if (existsSync(work) && readdirSync(work).length) stop(`作業フォルダ ${work} が空ではありません。`);
   mkdirSync(join(work, 'photos', id), { recursive: true });
   for (const p of photos) writeFileSync(join(work, 'photos', id, p.name), p.buf);
+  if (ownerCheck) {
+    privacyFile = join(work, 'photo-check-owner.json');      // 作業フォルダ（リポジトリの外）に置き、画像の作成で使う
+    writeFileSync(privacyFile, JSON.stringify(privacy, null, 2));
+  }
   const candFile = join(work, 'candidates.json');
   writeFileSync(candFile, JSON.stringify({ exportVersion: 1, exportedAt: read.set.exportedAt, candidates: [c] }, null, 2));
   const prepared = join(work, 'prepared.json');
-  let res = node('prepare-approved.mjs', ['--candidates', candFile, '--photos', join(work, 'photos'), '--out', prepared, '--gbp-out', join(work, 'gbp-photos')]);
+  let res = node('prepare-approved.mjs', ['--candidates', candFile, '--photos', join(work, 'photos'), '--out', prepared, '--gbp-out', join(work, 'gbp-photos'), '--privacy', privacyFile]);
   console.log(res.out.trim().replace(/^/gm, '  '));
   if (res.code !== 0) stop('公開用の画像を作れませんでした。');
 
@@ -176,6 +251,14 @@ export async function main(argv) {
   console.log(res.out.trim().replace(/^/gm, '  '));
   if (res.code !== 0 || !/○ (公開用に作成|新しい版に更新)：/.test(res.out)) stop('記事を作れませんでした（上の理由を確認してください）。');
   const notes = JSON.parse(readFileSync(prepared, 'utf8')).candidates[0].report.media.filter((m) => m.qualityNote).map((m) => `写真 ${m.id}：${m.qualityNote}`);
+  // 写真のプライバシー確認の記録（誰でも見られるため、メモは入れない。処理した範囲・方法・理由だけ）
+  const privacyRec = { reportId: id, version: 1, checkedBy: privacy.checkedBy || 'AI（Claude Code）', checkedAt: privacy.checkedAt || '', photos: {} };
+  for (const p of photos) {
+    const e = privacy.photos[p.id];
+    privacyRec.photos[p.id] = { sha256: e.sha256, status: e.status, checked: e.checked, crop: e.crop || null, redact: (e.redact || []).map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, method: r.method, reason: r.reason })), rotate: e.rotate || 0, enhance: e.enhance || 'auto' };
+  }
+  mkdirSync(join(ROOT, 'content/case-reports/photo-privacy'), { recursive: true });
+  writeFileSync(join(ROOT, 'content/case-reports/photo-privacy', `${id}.json`), `${JSON.stringify(privacyRec, null, 2)}\n`);
 
   if (!useGit) {
     console.log(`\n○ 完了（ブランチ・記録なし）：${title}\n  作業フォルダ：${work}`);
@@ -186,7 +269,7 @@ export async function main(argv) {
   // 先頭の2文字は状態（例「 M」「??」）。trim すると1行目がずれるため、そのまま読む
   const changed = gitRaw(['status', '--porcelain', '-uall']).split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''));
   const allowed = (f) => f === `repair/cases/${hp.slug}/index.html` || f === 'repair/cases/index.html' || f === 'sitemap.xml' ||
-    f === `content/case-reports/published/${id}.json` || f === 'content/case-reports/_logs/publish.jsonl' || /^repair\/cases\/images\/[a-z0-9-]+\.(jpg|webp)$/.test(f);
+    f === `content/case-reports/published/${id}.json` || f === 'content/case-reports/_logs/publish.jsonl' || f === `content/case-reports/photo-privacy/${id}.json` || /^repair\/cases\/images\/[a-z0-9-]+\.(jpg|webp)$/.test(f);
   const odd = changed.filter((f) => !allowed(f));
   if (odd.length) stop(`予定外のファイルが変わっています（記録しません）：${odd.join('、')}`);
   git(['add', '--', ...changed]);
@@ -202,19 +285,26 @@ export async function main(argv) {
 
   const base = previewBase(branch);
   const articleUrl = `${base}${CASES_URL}${hp.slug}/`;
+  let previewReady = null;
   if (push) {
     step('7. GitHub の作業用ブランチへ送り、プレビューを待つ（main には送りません）');
+    if (branch === 'main' || !branch.startsWith('work/case-')) stop('作業用ブランチ以外は送りません。');
     git(['push', '--quiet', 'origin', `${branch}:refs/heads/${branch}`]);
-    const ok = await waitPreview(articleUrl, `${SITE}${CASES_URL}${hp.slug}/`);
-    console.log(ok ? '  ○ プレビューができました。' : '  △ 10分待ってもプレビューを確認できませんでした（少し待ってから開いてください）。');
+    // --no-wait … プレビューができるのを待たない（テスト用）
+    if (!argv.includes('--no-wait')) {
+      previewReady = await waitPreview(articleUrl, `${SITE}${CASES_URL}${hp.slug}/`);
+      console.log(previewReady ? '  ○ プレビューができました。' : '  △ 10分待ってもプレビューを確認できませんでした（少し待ってから開いてください）。');
+    }
   }
   console.log(`\n○ 完了：${title}`);
   console.log(`  記事のプレビュー：${articleUrl}${push ? '' : '（--push で送った後に見られます）'}`);
   console.log(`  一覧のプレビュー：${base}${CASES_URL}`);
   console.log(`  作業フォルダ（写真一覧用の画像など・リポジトリの外）：${work}`);
   notes.forEach((n) => console.log(`  ※ ${n}`));
+  const prUrl = `https://github.com/oshisuma/oshisuma-site/compare/main...${branch}?expand=1`;
+  if (push) console.log(`  GitHubのレビュー（PR）を作るページ：${prUrl}`);
   console.log('  まだ本番には公開していません。オーナーがプレビューを確認し、承認してから main に統合します。');
-  return { work, title, slug: hp.slug, branch, articleUrl, notes };
+  return { work, title, slug: hp.slug, branch, articleUrl, listUrl: `${base}${CASES_URL}`, notes, prUrl, previewReady, reportId: id, revision: c.revision, hpFp: c.approval.hp.fp };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
