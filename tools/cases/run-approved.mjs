@@ -30,6 +30,7 @@ import { ROOT, SITE, CASES_URL, fingerprint, hpTitle } from './lib.mjs';
 import { isPublishable } from './photos.mjs';
 import { loadPrivacy, CHECK_ITEMS } from './privacy.mjs';
 import { verifySetSignature, assertPhotoSafety } from './handoff.mjs';
+import { checkStoreName, describe } from '../store-name.mjs';
 
 export const PAGES_PROJECT = 'oshisuma-site';
 
@@ -272,6 +273,9 @@ export async function main(argv) {
     f === `content/case-reports/published/${id}.json` || f === 'content/case-reports/_logs/publish.jsonl' || f === `content/case-reports/photo-privacy/${id}.json` || /^repair\/cases\/images\/[a-z0-9-]+\.(jpg|webp)$/.test(f);
   const odd = changed.filter((f) => !allowed(f));
   if (odd.length) stop(`予定外のファイルが変わっています（記録しません）：${odd.join('、')}`);
+  // 正式店舗名と違う表記があれば、記録・送信の前に止める（この作業で変わったファイルだけを見る）
+  const names = checkStoreName(ROOT, changed);
+  if (names.length) stop(`店舗名の表記が違います（記録しません）：${names.map(describe).join('、')}`);
   git(['add', '--', ...changed]);
   res = node('check-no-test-data.mjs', []);
   console.log(res.out.trim().replace(/^/gm, '  '));

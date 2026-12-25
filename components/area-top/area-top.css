@@ -1,0 +1,62 @@
+/* 地域別トップページだけの追加の見た目（build-area-pages.mjs がトップのスタイルの後ろに付けて area/top.css にする） */
+.area-top .at-hero{position:relative;background:#fff;padding-top:clamp(74px,8vw,96px);overflow:hidden}
+.at-crumb{max-width:1280px;margin:0 auto 14px;padding:0 clamp(18px,4vw,56px);font-size:13.5px;font-weight:700;line-height:1.7;color:#4A5663}
+.at-backrow{max-width:1280px;margin:0 auto 6px;padding:0 clamp(18px,4vw,56px)}
+.at-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid rgba(15,43,70,.22);border-radius:999px;background:#fff;color:#0F2B46;font-size:15px;font-weight:800;line-height:1.4;text-decoration:none}
+.at-back b{color:#FF6A00}
+.at-back:hover{border-color:#FF6A00}
+.at-back:focus-visible{outline:3px solid #FF6A00;outline-offset:2px}
+.at-crumb a{color:#4A5663;text-decoration:underline;text-underline-offset:3px}
+.at-hero-label{display:flex;align-items:center;gap:8px;font-family:'Archivo',sans-serif;font-weight:700;font-size:clamp(11.5px,2.4vw,12.5px);letter-spacing:.18em;color:#4A5663}
+.at-hero-label>span{flex:none;width:22px;height:2px;background:#FF6A00}
+.at-hero-copy p{margin:0 0 .9em}
+.area-top #hero-copy .at-hero-lead{color:#0F2B46;font-size:clamp(18px,1.7vw,21px);font-weight:800;line-height:1.75}
+.at-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 .7em;padding:0;list-style:none}
+.at-facts li{padding:5px 13px;border:1.5px solid rgba(255,106,0,.45);border-radius:999px;background:#FFF7EF;color:#0F2B46;font-size:15px;font-weight:800;line-height:1.5}
+.area-top #hero-copy .at-facts-note{margin:0 0 1.3em;color:#4A5663;font-size:13.5px;line-height:1.7}
+.area-top #hero-copy .at-hero-place{margin:0;font-size:15.5px;line-height:1.8}
+.at-hero-place a{display:inline-flex;align-items:center;min-height:44px;color:#0F2B46;font-weight:800;text-decoration:underline;text-decoration-color:#FF6A00;text-decoration-thickness:2px;text-underline-offset:5px}
+
+.at-nb{white-space:nowrap}
+.at-local{padding:16px 18px 8px;border-left:4px solid #FF6A00;border-radius:0 12px 12px 0;background:#FFF9F3}
+.area-top #hero-copy .at-local-title{margin:0 0 6px;color:#0F2B46;font-size:17px;font-weight:900;line-height:1.5}
+.at-local ul{margin:0 0 8px;padding:0;list-style:none}
+.at-local li{position:relative;padding:3px 0 3px 18px;font-size:16px;line-height:1.7}
+.at-local li::before{content:"";position:absolute;left:2px;top:.95em;width:8px;height:8px;border-radius:50%;background:#FF6A00}
+.at-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.at-cards li{padding:20px 22px;border:1px solid rgba(15,43,70,.1);border-left:4px solid #FF6A00;border-radius:12px;background:#fff}
+.at-cards strong{display:block;margin-bottom:6px;font-size:19px;font-weight:900;line-height:1.45;color:#0F2B46}
+.at-cards p{margin:0;font-size:16px;line-height:1.8;color:#34404C}
+.at-source{margin:18px 0 0;font-size:14px;line-height:1.8;color:#4A5663}
+.at-source a{color:#0F2B46;text-decoration:underline;text-underline-offset:3px}
+.area-top .area-info dd{word-break:normal;text-wrap:wrap}
+
+.at-sec{background:#fff;border-top:1px solid rgba(15,43,70,.08);padding:clamp(44px,6vw,84px) clamp(16px,4vw,64px)}
+.at-sec.at-warm{background:#FFFBF4}
+.at-wrap{max-width:1160px;margin:0 auto}
+.at-label{display:block;font-family:'Archivo Black','Zen Kaku Gothic New',sans-serif;font-size:13.5px;letter-spacing:.2em;line-height:1.6;color:#FF6A00}
+.at-text h2{margin:14px 0 22px;font-size:clamp(28px,3.6vw,44px);font-weight:900;line-height:1.4;color:#0F2B46}
+.at-text>p{margin:0 0 1.1em;font-size:clamp(16px,1.5vw,17px);line-height:2;font-weight:500;color:#34404C}
+.at-guide{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4.4vw,60px);align-items:center}
+.area-top .area-photo{margin:0;border-radius:16px;overflow:hidden}
+.at-sub{margin:clamp(28px,3.6vw,44px) 0 16px;font-size:clamp(20px,2.2vw,26px);font-weight:900;line-height:1.45;color:#0F2B46}
+.at-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.at-steps li{padding:22px 22px 20px;border:1px solid rgba(15,43,70,.1);border-top:3px solid #FF6A00;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(15,43,70,.05)}
+.at-steps b{display:block;font-family:'Archivo Black',sans-serif;font-size:32px;line-height:1;color:#FF6A00}
+.at-steps strong{display:block;margin:12px 0 6px;font-size:19px;font-weight:900;line-height:1.45;color:#0F2B46}
+.at-steps p{margin:0;font-size:16px;line-height:1.8;color:#34404C}
+.at-note{margin:-14px 0 0;font-size:16px;line-height:1.8;font-weight:500;color:#34404C}
+.at-services-note{margin:0;font-size:15px;line-height:1.8;font-weight:500;color:#3A4652}
+.at-visit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4.4vw,60px);align-items:start}
+.area-top .area-info{margin:0}
+.area-top .area-info dd{font-size:16px;line-height:1.75}
+.area-top .area-cases{margin-top:0}
+.area-top .area-route{margin:8px 0 0}
+
+@media(max-width:900px){.at-guide,.at-visit{grid-template-columns:1fr}}
+@media(max-width:759px){
+  .area-top #hero-heading>span:first-child{font-size:clamp(24px,7vw,31px) !important;line-height:1.4 !important}
+  .at-steps,.at-cards{grid-template-columns:1fr}
+}
+/* 4枚のときは、1枚だけ余らないよう2列にする */
+@media(min-width:760px){.area-top .at-cards:has(> li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,5 +1,5 @@
 :root{--or:#ff6a00;--navy:#0f2b46;--text:#2b3a4a;--muted:#536271;--light:#fff6ed;--green:#06c755}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#fff;color:var(--text);font:500 17px/1.8 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}h1,h2,h3{color:var(--navy);line-height:1.4;font-weight:900;margin:0}p{margin:0}a{color:var(--or)}.wrap{width:min(100% - 42px,1180px);margin:auto}.head{position:sticky;top:0;background:var(--or);color:white;z-index:20;box-shadow:0 2px 15px #0f2b4618}.head-inner{max-width:1400px;margin:auto;padding:10px 22px;min-height:68px;display:flex;gap:25px;align-items:center}.brand{text-decoration:none;color:#fff;display:grid;line-height:1.4;flex:1}.brand small{font-size:12px;font-weight:700}.brand b{font-size:18px;font-weight:900}.menu{display:flex;gap:16px;align-items:center}.menu a{color:white;text-decoration:none;font-size:14px;font-weight:800;white-space:nowrap}.menubtn{display:none}.crumb{margin:22px 0 12px;font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}.eyebrow{color:var(--or);font-weight:900;letter-spacing:.14em;font-size:14px}.hero{padding:45px 0 40px;background:linear-gradient(120deg,#fff 20%,#fff2e4)}.hero h1{font-size:clamp(36px,5vw,60px);margin:12px 0}.hero .lead{font-size:clamp(19px,2.1vw,25px);font-weight:700;color:var(--navy);max-width:850px;line-height:1.7}.hero .note{margin-top:14px;color:var(--muted);font-size:16px}.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:58px;border-radius:13px;padding:12px 22px;text-decoration:none;font-weight:900;font-size:18px}.btn.tel{background:var(--or);color:#fff}.btn.line{background:var(--green);color:#fff}.btn.ghost{background:#fff;color:var(--navy);border:2px solid #d7dee5}.btn svg{width:23px;height:23px;flex:none}.section{padding:52px 0}.section.alt{background:#f6f8fa}.kicker{font-size:13px;letter-spacing:.16em;font-weight:900;color:var(--or);margin-bottom:8px}.section h2{font-size:clamp(27px,3.4vw,40px);margin-bottom:16px}.section .intro{font-size:18px;max-width:980px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}.card{padding:25px 25px 26px;background:#fff;border:1px solid #e1e6eb;border-radius:16px;box-shadow:0 8px 28px #0f2b460a}.card h3{font-size:23px;margin-bottom:12px}.card .sym{color:var(--text);font-weight:700}.card .treat{margin-top:12px;color:var(--muted);font-size:16px}.card .small-label{font-size:12px;color:var(--or);letter-spacing:.07em;font-weight:900}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:25px}.step{border:1px solid #f5d8bb;background:var(--light);border-radius:14px;padding:24px}.step b{color:var(--or);font-size:14px}.step h3{font-size:21px;margin:8px 0}.tip{background:#fff9e4;border-left:5px solid #f1b52e;padding:19px 23px;border-radius:10px;margin-top:22px;font-weight:700;color:#5f4a12}.faq{margin-top:24px;display:grid;gap:12px}.faq details{background:#fff;border:1px solid #e1e6eb;border-radius:12px;padding:17px 22px}.faq summary{font-weight:900;color:var(--navy);font-size:19px;cursor:pointer}.faq p{padding-top:12px;color:var(--text)}.other{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}.other a{padding:22px 12px;border-radius:13px;border:2px solid #e6edf2;color:var(--navy);text-align:center;font-weight:900;text-decoration:none;font-size:20px}.other a:hover{border-color:var(--or)}.foot{background:#0f2b46;color:white;padding:48px 0 110px}.foot a{color:white}.foot-grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}.foot b{font-size:22px}.sticky{display:none}.mbox{background:#fff6ed;border:2px solid #ffd6ad;border-radius:18px;padding:28px;margin-top:24px}.mbox h3{font-size:24px}.mbox p{margin-top:7px}.smallprint{margin-top:16px;font-size:14px;color:var(--muted)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#fff;color:var(--text);font:500 17px/1.8 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}h1,h2,h3{color:var(--navy);line-height:1.4;font-weight:900;margin:0}p{margin:0}a{color:var(--or)}.wrap{width:min(100% - 42px,1180px);margin:auto}.head{position:sticky;top:0;background:var(--or);color:white;z-index:20;box-shadow:0 2px 15px #0f2b4618}.head-inner{max-width:1400px;margin:auto;padding:10px 22px;min-height:68px;display:flex;gap:25px;align-items:center}.brand{text-decoration:none;color:#fff;display:grid;line-height:1.4;flex:1}.brand small{font-size:12px;font-weight:700}.brand b{font-size:18px;font-weight:900}.menu{display:flex;gap:16px;align-items:center}.menu a{color:white;text-decoration:none;font-size:14px;font-weight:800;white-space:nowrap}.menubtn{display:none}.crumb{margin:22px 0 12px;font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}.eyebrow{color:var(--or);font-weight:900;letter-spacing:.14em;font-size:14px}.hero{padding:45px 0 40px;background:linear-gradient(120deg,#fff 20%,#fff2e4)}.hero h1{font-size:clamp(36px,5vw,60px);margin:12px 0}.hero .lead{font-size:clamp(19px,2.1vw,25px);font-weight:700;color:var(--navy);max-width:850px;line-height:1.7}.hero .note{margin-top:14px;color:var(--muted);font-size:16px}.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:58px;border-radius:13px;padding:12px 22px;text-decoration:none;font-weight:900;font-size:18px}.btn.tel{background:var(--or);color:#fff}.btn.line{background:var(--green);color:#fff}.btn.ghost{background:#fff;color:var(--navy);border:2px solid #d7dee5}.btn svg{width:23px;height:23px;flex:none}.section{padding:52px 0}.section.alt{background:#f6f8fa}.kicker{font-size:13px;letter-spacing:.16em;font-weight:900;color:var(--or);margin-bottom:8px}.section h2{font-size:clamp(27px,3.4vw,40px);margin-bottom:16px}.section .intro{font-size:18px;max-width:980px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}.card{padding:25px 25px 26px;background:#fff;border:1px solid #e1e6eb;border-radius:16px;box-shadow:0 8px 28px #0f2b460a}.card h3{font-size:23px;margin-bottom:12px}.card .sym{color:var(--text);font-weight:700}.card .treat{margin-top:12px;color:var(--muted);font-size:16px}.card .small-label{font-size:12px;color:var(--or);letter-spacing:.07em;font-weight:900}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:25px}.step{border:1px solid #f5d8bb;background:var(--light);border-radius:14px;padding:24px}.step b{color:var(--or);font-size:14px}.step h3{font-size:21px;margin:8px 0}.tip{background:#fff9e4;border-left:5px solid #f1b52e;padding:19px 23px;border-radius:10px;margin-top:22px;font-weight:700;color:#5f4a12}.other{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}.other a{padding:22px 12px;border-radius:13px;border:2px solid #e6edf2;color:var(--navy);text-align:center;font-weight:900;text-decoration:none;font-size:20px}.other a:hover{border-color:var(--or)}.foot{background:#0f2b46;color:white;padding:48px 0 110px}.foot a{color:white}.foot-grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}.foot b{font-size:22px}.sticky{display:none}.mbox{background:#fff6ed;border:2px solid #ffd6ad;border-radius:18px;padding:28px;margin-top:24px}.mbox h3{font-size:24px}.mbox p{margin-top:7px}.smallprint{margin-top:16px;font-size:14px;color:var(--muted)}
 @media(max-width:960px){.menu{display:none}.menubtn{display:block;border:none;color:#fff;background:#ffffff2a;font-size:17px;border-radius:9px;padding:12px}.head-inner{flex-wrap:wrap}.menu.open{display:flex;flex-basis:100%;flex-wrap:wrap;gap:12px 16px;padding:6px 0 12px}.menu.open a{font-size:15px}.cards{grid-template-columns:1fr 1fr}.other{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){body{font-size:16px;line-height:1.78}.wrap{width:min(100% - 32px,1180px)}.head-inner{min-height:63px;padding:8px 16px}.brand b{font-size:15.5px}.brand small{font-size:11px}.hero{padding:20px 0 28px}.hero h1{font-size:37px}.hero .lead{font-size:19px}.hero .note{font-size:15px}.buttons{gap:9px}.buttons .btn{font-size:16px;min-height:52px;padding:12px 14px}.section{padding:39px 0}.section h2{font-size:28px}.section .intro{font-size:16px}.cards,.steps{grid-template-columns:1fr;gap:12px}.card{padding:19px}.card h3{font-size:21px}.card .treat{font-size:15.5px}.step{padding:19px}.other a{font-size:17px;padding:14px 8px}.foot{padding-bottom:112px}.foot-grid{grid-template-columns:1fr}.sticky{display:grid;position:fixed;z-index:30;bottom:0;left:0;right:0;grid-template-columns:1fr 1fr;gap:8px;background:#fff;padding:9px 12px max(9px,env(safe-area-inset-bottom));box-shadow:0 -2px 18px #0f2b461c}.sticky a{min-height:55px;font-size:16px;padding:8px 2px}.mbox{padding:20px}.mbox h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -16,7 +16,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #0f
 @media(min-width:651px){.hero .buttons .btn{min-width:245px}}
 @media(max-width:1120px){.menu{display:none}.menubtn{display:block;border:1px solid #ffffff52;color:#fff;background:#ffffff25;font-family:inherit;font-size:15px;font-weight:800;line-height:1.3;border-radius:10px;padding:12px 13px;cursor:pointer;min-width:106px;min-height:44px}.head-inner{gap:10px;flex-wrap:wrap}.menu.open{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:8px 16px;padding:8px 0 14px}.menu.open a{font-size:15px;padding:3px}}
 @media(max-width:650px){.brand b{font-size:clamp(13.2px,3.8vw,15.5px)}.menubtn{min-width:92px;padding:10px 8px}.btn,.buttons .btn{min-height:58px;font-size:16px}.btn svg{width:24px;height:24px}.sticky .btn{min-height:58px}.head-inner{flex-wrap:wrap}.card h3{line-height:1.45}}
-
 
 /* -------------------------------------------------------
    v1.2: オシスマトップページに近づけた共通ヘッダー・フッター
@@ -66,10 +65,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #0f
 .jump-to{display:inline-flex;gap:7px;align-items:center;min-height:43px;color:var(--navy);font-size:15.5px;font-weight:900;text-decoration:underline;text-underline-offset:4px;margin-top:15px}
 .jump-to:hover{color:var(--or)}
 .mbox h3{font-size:22px}
-.faq summary{font-size:clamp(17px,1.8vw,20px);line-height:1.5}
-.faq details{padding:17px 21px}
-.faq p{font-size:16.5px;line-height:1.8}
-.faq summary::marker{color:var(--or)}
 /* フッター：ホームページのネイビーとカラム構成を継承 */
 .foot{background:#0b2137;color:rgba(255,255,255,.9);padding:clamp(42px,5vw,66px) 0 26px}
 .footer-cols{display:grid;grid-template-columns:minmax(250px,1.5fr) repeat(2,minmax(140px,1fr)) minmax(160px,1fr);gap:clamp(22px,3vw,48px)}
@@ -87,9 +82,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #0f
 .footer-bottom{border-top:1px solid rgba(255,255,255,.15);margin-top:38px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px}
 .footer-bottom a{color:rgba(255,255,255,.84)}
 @media(max-width:1000px){.footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.footer-cols{grid-template-columns:1fr 1fr;gap:28px 16px}.footer-shop{grid-column:1/-1}.footer-shop strong{font-size:19px}.footer-links a,.footer-contact a{font-size:14px}.footer-contact .footer-tel{font-size:14px;white-space:normal}.section .intro{font-size:16.5px}.card .sym{font-size:16px}.card .treat,.device-cards .card p{font-size:15.8px}.faq summary{font-size:18px}}
+@media(max-width:650px){.footer-cols{grid-template-columns:1fr 1fr;gap:28px 16px}.footer-shop{grid-column:1/-1}.footer-shop strong{font-size:19px}.footer-links a,.footer-contact a{font-size:14px}.footer-contact .footer-tel{font-size:14px;white-space:normal}.section .intro{font-size:16.5px}.card .sym{font-size:16px}.card .treat,.device-cards .card p{font-size:15.8px}}
 @media(max-width:370px){.footer-cols{grid-template-columns:1fr}.footer-shop{grid-column:auto}}
-
 
 /* v1.3 修理メニュー：症状と修理説明の視覚的な区切り、来店フロー、メインHP準拠のPC用問い合わせ */
 .repair-symptom-card{padding:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid #dce3e9;background:#fff;box-shadow:0 6px 20px rgba(15,43,70,.075)}
@@ -156,7 +150,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #0f
  .repair-qr-details{justify-content:center}
 }
 
-
 /* v1.4 読みやすさ最優先・相談につながる導線・トップページ準拠の地図/フッター
    修理カテゴリ4ページと修理メニューハブ5ページを共通化。本文の背景は白に統一。 */
 :root{--navy:#0f2b46;--or:#ff6a00;--text:#1e2c3b;--muted:#394959}
@@ -217,15 +210,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
 .device-cards .card,.conditions-section .card{border:2px solid #ccd6df;background:#fff;box-shadow:none;border-radius:15px;padding:clamp(23px,2.6vw,32px)}
 .device-cards .card h3,.conditions-section .card h3{font-size:clamp(23px,2.35vw,28px);line-height:1.5;margin-bottom:14px;color:#0f2b46}
 .device-cards .card p,.conditions-section .card p{font-size:clamp(18px,1.65vw,20px);font-weight:600;line-height:1.85;color:#304456}
-.faq{gap:16px;margin-top:30px}
-.faq details{background:white;border:2px solid #bfcbd6;border-radius:15px;padding:0;overflow:hidden}
-.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:17px;min-height:76px;padding:18px 24px;font-size:clamp(20px,2vw,24px);font-weight:900;line-height:1.55;cursor:pointer}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"＋";display:grid;place-items:center;flex:0 0 37px;height:37px;border-radius:50%;background:#0f2b46;color:#fff;font-size:25px;line-height:1}
-.faq details[open]{border-color:#0f2b46;background:#f5faff}
-.faq details[open] summary{background:#0f2b46;color:white}
-.faq details[open] summary::after{content:"−";background:white;color:#0f2b46}
-.faq details p{padding:22px 24px 26px;font-size:clamp(18px,1.6vw,20px);font-weight:600;color:#263c50;line-height:1.9}
 .final-contact-section{border-bottom:0}
 .final-contact-section .repair-cta-group{margin-top:29px}
 .other{gap:17px}
@@ -309,8 +293,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  .device-cards .card,.conditions-section .card{padding:22px}
  .device-cards .card h3,.conditions-section .card h3{font-size:23px}
  .device-cards .card p,.conditions-section .card p{font-size:18px}
- .faq summary{font-size:20px;padding:19px 17px;min-height:73px}
- .faq details p{font-size:18px;padding:19px 17px 23px}
  .other{grid-template-columns:1fr}
  .other a{font-size:22px}
  .repair-access{padding:49px 0}
@@ -332,7 +314,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  .repair-footer .footer-cols{grid-template-columns:1fr}
  .repair-footer .footer-shop{grid-column:auto}
 }
-
 
 /* v1.5 オシスマカラーとメインページへの統一：下記はv1.4からの意図した上書き。
    白を基本にオレンジ・ネイビーを鮮やかに。メインページの店舗情報・SNS配置に合わせる。 */
@@ -408,7 +389,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
 .home-style-access .access-action{min-height:63px;font-size:17px;font-weight:900;border-radius:12px;line-height:1.3;padding:9px 8px;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;white-space:normal;text-align:center}
 .home-style-access .access-action svg{width:26px;height:26px;flex:0 0 26px}
 .home-style-access .access-action.instagram{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}
-.home-style-access .access-action.maps{background:#fff;color:#0f2b46;border:2px solid #d9e2e8}
 .home-style-access .access-action.maps span:first-child,.home-style-access .access-action.instagram span:first-child{font-size:24px;line-height:1}
 .home-style-access .access-shop-exterior{margin:auto 0 0;aspect-ratio:16/6.5;overflow:hidden;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .home-style-access .access-shop-exterior img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 45%}
@@ -456,7 +436,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  .home-style-footer #footer-grid>div:first-child{grid-column:auto}
 }
 
-
 /* v1.5a：矢印をカード端から次へつながるデザインに変更（浮いた円形を廃止） */
 @media(min-width:1101px){
  .process-section .steps{gap:22px}
@@ -472,7 +451,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  .process-section .steps{gap:19px}
  .process-section .step{border-top-width:7px}
 }
-
 
 /* v1.6 2026-10-31: 統一カラー。色交互による優先度の誤認をなくし、ホバー/操作を明確に。
    既存の構造を変えず、修理関連5ページに共通適用。 */
@@ -504,15 +482,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease
 }
 .other a:hover,.other a:focus-visible{background:#ff6a00;color:#fff;box-shadow:0 9px 22px rgba(255,106,0,.18);transform:translateY(-2px)}
-/* FAQ：すべての質問を同じ優先度。回答を開いた状態はオレンジで明確に */
-.faq details{border-color:#d6dde3;background:#fff}
-.faq summary::after{background:#ff6a00;color:#fff}
-.faq summary:hover{background:#fff2e7;color:#0f2b46}
-.faq details[open]{border-color:#ff6a00;background:#fffaf6}
-.faq details[open] summary{background:#ff6a00;color:#fff}
-.faq details[open] summary::after{content:"−";background:#fff;color:#e85e00}
-.faq details[open] summary:hover{background:#ed6100;color:#fff}
-.faq details p{background:#fff;color:#1c3144}
 /* 修理一覧ページ：4サービスを同じ重要度・同じデザインで表示 */
 .repair-hub-services .intro{font-size:clamp(20px,1.95vw,23px);font-weight:700}
 .repair-hub-services .cards{gap:22px;margin-top:33px}
@@ -537,7 +506,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  .repair-hub-services .repair-menu-link,.other a{transition:none}
  .repair-hub-services .repair-menu-link:hover,.other a:hover{transform:none}
 }
-
 
 /* v1.7: メインページHEROと同じ電話・LINE CTA。PC縦2段、スマホ横2ボタン。
    PCはQRモーダル、スマホは直接LINEアプリに接続。1024pxでモード切替統一。 */
@@ -842,30 +810,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
  .symptoms-section .repair-symptom{flex:initial}
 }
 
-/* Accessible, native extra-FAQ disclosure; existing FAQ entries remain visible. */
-.faq > .faq-additional{margin-top:7px;padding:0;overflow:hidden;border:1px solid #dce5ec;border-radius:14px;background:#f8fafc}
-.faq > .faq-additional[open]{background:#f8fafc;border-color:#cedae5}
-.faq > .faq-additional > summary{
- display:flex;align-items:center;justify-content:space-between;gap:14px;
- min-height:66px;padding:16px 22px;background:#f8fafc;color:#0f2b46;
- font-size:clamp(17px,1.7vw,20px);font-weight:900;cursor:pointer;
-}
-.faq > .faq-additional > summary::after{content:"＋";background:#ff6a00;color:#fff;flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:21px;line-height:1}
-.faq > .faq-additional[open] > summary{background:#fff2e7;color:#0f2b46}
-.faq > .faq-additional[open] > summary::after{content:"－";background:#ff6a00;color:#fff}
-.faq .faq-extra-list{display:grid;gap:12px;padding:0 16px 17px}
-.faq .faq-extra-list > details{padding:0;border:1px solid #dfe7ee;background:#fff;border-radius:12px;overflow:hidden}
-.faq .faq-extra-list > details > summary{min-height:68px;padding:15px 19px;background:#fff;color:#0f2b46;font-size:clamp(17px,1.65vw,20px)}
-.faq .faq-extra-list > details[open] > summary{background:#ff6a00;color:#fff}
-.faq .faq-extra-list > details > p{padding:17px 19px;border-top:1px solid #e4ebf1;color:#34485b;font-size:clamp(16px,1.6vw,18px);line-height:1.85}
-.faq > .faq-additional > summary:focus-visible,.faq .faq-extra-list > details > summary:focus-visible{outline:3px solid #e46109;outline-offset:-3px}
-@media(max-width:650px){
- .faq > .faq-additional > summary{font-size:18px;padding:15px 17px}
- .faq .faq-extra-list{padding:0 10px 12px;gap:10px}
- .faq .faq-extra-list > details > summary{font-size:17px;padding:14px}
- .faq .faq-extra-list > details > p{font-size:16px;padding:16px 14px}
-}
-
 /* v2.3 always-orange header matching homepage (all five repair pages).
    The homepage uses #FF6A00 even at scrollY=0; keep the repair header
    consistent and ensure sufficient contrast on desktop and mobile. */
@@ -933,135 +877,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
   .head.is-scrolled .menu.open a[aria-current="page"]{
     color:#d95100;background:#fff3e8;text-decoration:none;
   }
-}
-
-/* v2.4: same FAQ rows and "more" pill as the main homepage. */
-.faq-section .faq{
- display:block;max-width:900px;margin:28px 0 0 clamp(0px,6vw,96px);
- border-top:1px solid rgba(15,43,70,.12);
-}
-.faq-section .faq > details.faq-item,
-.faq-section .faq-more-inner > details.faq-item{
- display:block;margin:0;padding:0;border:0;border-radius:0;
- border-bottom:1px solid rgba(15,43,70,.12);
- box-shadow:none;background:#fff;overflow:visible;
-}
-.faq-section .faq details.faq-item > summary{
- display:flex;align-items:center;gap:14px;min-height:64px;
- padding:18px 8px;color:#0f2b46;background:#fff;
- font-size:clamp(16px,1.6vw,18px);font-weight:650;line-height:1.55;
- list-style:none;cursor:pointer;
-}
-.faq-section .faq details.faq-item > summary::-webkit-details-marker{display:none}
-.faq-section .faq details.faq-item > summary::before{
- content:"Q";flex:0 0 16px;color:#ff6a00;font-family:Arial,sans-serif;
- font-size:17px;font-weight:900;line-height:1.5;
-}
-.faq-section .faq details.faq-item > summary::after{
- content:"＋";flex:0 0 24px;width:24px;height:auto;
- margin-left:auto;background:transparent;color:#dc630f;
- border-radius:0;font-size:23px;font-weight:500;line-height:1;
-}
-.faq-section .faq details.faq-item[open],
-.faq-section .faq details.faq-item[open] > summary,
-.faq-section .faq details.faq-item > summary:hover{
- background:#fff;color:#0f2b46;border-color:rgba(15,43,70,.12);
-}
-.faq-section .faq details.faq-item[open] > summary::after{
- content:"−";background:transparent;color:#dc630f;
-}
-.faq-section .faq details.faq-item > p{
- margin:0;padding:0 45px 18px 38px;background:#fff;
- color:#34404c;font-size:clamp(15px,1.4vw,17px);
- line-height:1.8;font-weight:500;
-}
-.faq-section .faq-more-clip{
- display:grid;grid-template-rows:0fr;opacity:0;overflow:hidden;
- transition:grid-template-rows .45s ease,opacity .35s ease;
-}
-.faq-section .faq-more-clip.open{grid-template-rows:1fr;opacity:1}
-.faq-section .faq-more-inner{min-height:0;overflow:hidden}
-.faq-section .faq-more-toggle{
- display:inline-flex;align-items:center;justify-content:center;
- margin:20px 0 0 clamp(0px,6vw,96px);padding:10px 20px;min-height:44px;
- color:#0f2b46;background:#fff;border:1.5px solid #ff6a00;
- border-radius:999px;font:800 14.5px/1.4 inherit;
- font-family:inherit;font-size:14.5px;font-weight:800;
- cursor:pointer;box-shadow:none;
-}
-.faq-section .faq-more-toggle:hover{background:#fff2e7;color:#0f2b46}
-.faq-section .faq-more-toggle:focus-visible,
-.faq-section .faq details.faq-item > summary:focus-visible{
- outline:3px solid #ff6a00;outline-offset:3px;
-}
-@media(max-width:650px){
- .faq-section .faq{margin:24px 0 0}
- .faq-section .faq-more-toggle{margin-left:0}
- .faq-section .faq details.faq-item > summary{
-  padding:16px 4px;min-height:56px;font-size:16px;gap:11px;
- }
- .faq-section .faq details.faq-item > p{font-size:15px;padding:0 30px 17px 27px}
-}
-@media(prefers-reduced-motion:reduce){
- .faq-section .faq-more-clip{transition:none}
-}
-
-/* v2.5 2026-10-31: FAQ aligned with left edge of each section, a little
-   larger than the homepage, with subtle open-state color. Applies to the
-   shared iPhone, Android, iPad and Switch repair CSS only. */
-.faq-section .faq{
-  max-width:min(100%,1040px);
-  margin:30px 0 0;
-}
-.faq-section .faq-more-toggle{
-  margin-left:0;
-}
-.faq-section .faq details.faq-item > summary{
-  padding:19px 12px;
-  min-height:68px;
-  text-align:left;
-  font-size:clamp(18px,1.75vw,20px);
-  font-weight:700;
-  line-height:1.6;
-  transition:background-color .18s ease;
-}
-.faq-section .faq details.faq-item > summary::before{
-  font-size:18px;
-}
-.faq-section .faq details.faq-item > p{
-  padding:4px 48px 22px 43px;
-  font-size:clamp(16px,1.55vw,18px);
-  line-height:1.85;
-  transition:background-color .18s ease;
-}
-.faq-section .faq details.faq-item[open],
-.faq-section .faq details.faq-item[open] > summary,
-.faq-section .faq details.faq-item[open] > p{
-  background:#fff7ef;
-  color:#0f2b46;
-}
-.faq-section .faq details.faq-item[open] > p{
-  color:#34404c;
-}
-.faq-section .faq details.faq-item:not([open]) > summary:hover{
-  background:#fffbf7;
-}
-@media(max-width:650px){
-  .faq-section .faq{max-width:100%;margin:24px 0 0}
-  .faq-section .faq details.faq-item > summary{
-    padding:17px 9px;
-    min-height:62px;
-    font-size:17.5px;
-    line-height:1.6;
-  }
-  .faq-section .faq details.faq-item > p{
-    padding:3px 27px 18px 33px;
-    font-size:16px;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  .faq-section .faq details.faq-item > summary,
-  .faq-section .faq details.faq-item > p{transition:none}
 }
 
 /* Android device introduction: keep the requested first sentence on one
@@ -1135,21 +950,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
 /* v2.6 2026-10-31: Center standalone action buttons on mobile without
    changing the left alignment of FAQ question/answer text or desktop layout. */
 @media (max-width:760px){
-  /* The FAQ "more questions" button is a solitary section action. */
-  .faq-section .wrap > .faq-more-toggle{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    box-sizing:border-box;
-    width:max-content;
-    max-width:100%;
-    min-height:48px;
-    margin:24px auto 0;
-    padding:11px 18px;
-    line-height:1.5;
-    text-align:center;
-    white-space:normal;
-  }
   /* Full-width device-card buttons: center their labels, not only their box. */
   .repair-hub-services .hub-device-card .repair-menu-link{
     display:flex;
@@ -1179,33 +979,6 @@ body{background:#fff;color:var(--text);font-size:18px;line-height:1.85}
     box-sizing:border-box;
     width:100%;
     min-height:70px;
-  }
-}
-
-/* v2.7 2026-10-31: structural mobile FAQ centering.
-   The entire action row centers its button; FAQ text stays left-aligned. */
-@media(max-width:760px){
-  .faq-section .faq-more-actions{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    margin-top:24px;
-    padding-inline:0;
-  }
-  .faq-section .faq-more-actions > .faq-more-toggle{
-    display:inline-flex;
-    flex:0 1 auto;
-    align-items:center;
-    justify-content:center;
-    width:auto;
-    max-width:100%;
-    margin:0;
-    padding:11px 20px;
-    min-height:48px;
-    line-height:1.5;
-    text-align:center;
-    white-space:normal;
   }
 }
 
@@ -1374,7 +1147,6 @@ html{scroll-padding-top:122px}
   .repair-subnav a{transition:none}
 }
 
-
 /* v2.7 2026-10-31: minimal five-link repair header, homepage-sized shop details. */
 /* The brand itself is the homepage link; no second header menu or home button. */
 .head .menubtn,.head .menu,.head .head-home-link{display:none!important}
@@ -1456,12 +1228,14 @@ html{scroll-padding-top:122px}
   .home-style-footer #footer-grid{gap:24px 14px!important}
 }
 
-
 /* 2026-11-01: Align repair-page access buttons with the homepage.
    Keep Google Maps on a single line with the same red pin; visually enlarge repair LINE bubbles to match the homepage. */
-/* All 5 repair pages share the approved 30px LINE icon size in
-   desktop CTA, mobile CTA, access panel and fixed bottom CTA. */
-.repair-contact-wrap .repair-cta-pc .repair-contact-line .repair-large-icon svg,
+/* PCの大きい電話・LINEボタンは、トップページと同じ比率（電話42px：LINE56px）。
+   LINEの絵はSVGの中に余白があるため、枠を大きくして見た目をそろえる。
+   下の30pxは小さいボタン専用。大きいボタンを加えない（docs/contact-button-rules.md）。 */
+.repair-contact-wrap .repair-cta-pc .repair-contact-phone .repair-large-icon svg{width:42px;height:42px}
+.repair-contact-wrap .repair-cta-pc .repair-contact-line .repair-large-icon svg{width:56px;height:56px}
+/* 30px LINE icon: mobile CTA, access panel and fixed bottom CTA. */
 .repair-contact-wrap .repair-cta-mobile a.repair-mobile-line svg,
 .home-style-access .access-actions .access-action.line svg,
 .sticky a.btn.line svg{
@@ -1474,9 +1248,6 @@ html{scroll-padding-top:122px}
 }
 .home-style-access .access-actions .access-action.maps{
   white-space:nowrap;min-width:0;gap:8px;
-}
-.home-style-access .access-actions .access-action.maps svg{
-  width:16px;height:16px;flex:0 0 16px;display:block;
 }
 .home-style-access .access-actions .access-action.maps > span{
   white-space:nowrap;
@@ -1491,3 +1262,63 @@ html{scroll-padding-top:122px}
     gap:5px;font-size:12.5px;
   }
 }
+
+/* map-buttons:start（編集は components/map-buttons/map-buttons.css で） */
+.map-btn{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:52px;padding:8px 10px;border:2px solid #1a73e8;border-radius:12px;font-size:15px;font-weight:900;line-height:1.3;text-align:center;text-decoration:none;white-space:nowrap}
+.map-btn svg{display:block;flex:none;width:20px;height:20px}
+.map-btn.map-btn--open,.home-style-access .access-actions .access-action.maps{background:#fff;color:#1a73e8;border:2px solid #1a73e8}
+.home-style-access .access-actions .access-action.maps svg{width:20px;height:20px;flex:0 0 20px;display:block}
+.map-btn.map-btn--open:hover,.home-style-access .access-actions .access-action.maps:hover{background:#e8f0fe}
+.map-btn.map-btn--route{min-height:58px;gap:9px;padding:10px 16px;background:#1a73e8;color:#fff;font-size:17px;box-shadow:0 6px 16px rgba(26,115,232,.28)}
+.map-btn.map-btn--route svg{width:26px;height:26px}
+.map-btn.map-btn--route:hover{background:#1765cc;border-color:#1765cc}
+.map-btn:focus-visible,.home-style-access .access-actions .access-action.maps:focus-visible{outline:3px solid #ff6a00;outline-offset:3px}
+.map-btn.map-btn--wide{grid-column:1/-1}
+.map-btn.map-btn--under{grid-column:1/-1;justify-self:center;width:100%;max-width:460px;margin:0 auto}
+.home-style-access .access-map + .map-btn--under{margin:-20px auto 36px}
+@media(max-width:759px){
+  #access-cta-row a.map-btn--open{min-height:46px}
+  #access-cta-row a.map-btn--route{height:auto !important;min-height:56px;font-size:16px !important}
+  .home-style-access .access-actions .access-action.maps svg,#access-cta-row a.map-btn--open svg{width:18px;height:18px;flex:0 0 18px}
+}
+@media(max-width:350px){
+  .map-btn.map-btn--route{font-size:15px;padding-left:8px;padding-right:8px}
+  #access-cta-row a.map-btn--open{gap:4px;padding:6px 3px;font-size:12px !important}
+}
+/* map-buttons:end */
+
+/* faq:start（編集は components/faq/faq.css で） */
+.faqItem{background:#fff;border-bottom:1px solid rgba(15,43,70,.1);padding:18px 10px;cursor:pointer;transition:background .25s ease,border-color .25s ease}
+.faqItem>summary{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;font-size:16.5px;font-weight:600;line-height:1.55;color:#0F2B46}
+.faqItem>summary::-webkit-details-marker{display:none}
+.faqMark{flex:0 0 auto;align-self:flex-start;color:#FF6A00;font-family:'Archivo Black',sans-serif;font-size:16px;line-height:1.55}
+.faqQ{flex:1;transition:color .25s ease}
+.faqIcon{flex:0 0 auto;width:22px;margin-left:8px;text-align:center;font-size:22px;font-weight:700;color:#FF6A00;line-height:1;transition:color .25s ease}
+.faqMinus,.faqItem[open] .faqPlus{display:none}
+.faqPlus,.faqItem[open] .faqMinus{display:inline}
+.faqItem>.faqA{margin:10px 44px 0 30px;font-size:15px;line-height:1.75;color:#34404C;font-weight:500}
+.faqItem[open]>.faqA{animation:faq-open .25s ease}
+@keyframes faq-open{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* 背景色：通常＝白／マウスを合わせたとき＝ごく薄いオレンジ／回答を開いたとき＝薄いオレンジ（順番を変えない） */
+@media(hover:hover){.faqItem:hover{background:#FFFAF5}}
+.faqItem[open]{background:#FFF3E8}
+#faq-body,.faq-section .faq,.faq-section .faq-more-actions{max-width:900px;margin-left:0}
+#faq-list,.faq-section .faq{border-top:1px solid rgba(15,43,70,.1)}
+.faq-section .faq{margin-top:28px}
+#faq-more,.faq-more-clip{display:grid;grid-template-rows:0fr;opacity:0;overflow:hidden;transition:grid-template-rows .45s ease,opacity .35s ease}
+#faq-more.open,.faq-more-clip.open{grid-template-rows:1fr;opacity:1}
+.faq-more-inner{min-height:0;overflow:hidden}
+.hv-faq-more,.faq-more-toggle{display:inline-flex;align-items:center;align-self:flex-start;gap:8px;height:44px;margin-top:20px;padding:0 20px;border:1.5px solid #FF6A00;border-radius:999px;background:#fff;color:#0F2B46;font-family:inherit;font-weight:800;font-size:14.5px;line-height:normal;cursor:pointer}
+.hv-faq-more:hover,.faq-more-toggle:hover{background:#FFF6EE}
+@media(min-width:1024px){
+  .faqItem{padding:21px 8px}
+  .faqItem>summary{font-size:17.5px}
+  .faqItem>.faqA{font-size:15.5px}
+  #faq-body,.faq-section .faq,.faq-section .faq-more-actions{margin-left:clamp(40px,6vw,96px)}
+}
+@media(prefers-reduced-motion:reduce){.faqItem,.faqItem *,.faqItem[open]>.faqA,.faq-more-clip{animation:none;transition:none}}
+/* faq:end */
+
+/* ヘッダーの店舗名：大きさ・太さ・字間はトップページ（#hdr-tagline・#hdr-brand）と同じ値。全幅で共通 */
+.head .brand .brand-words small{font-size:clamp(10.5px,2.1vw,11.5px)!important;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.head .brand .brand-words b{font-size:clamp(14.5px,2.8vw,17px);font-weight:900;letter-spacing:.01em;white-space:nowrap}

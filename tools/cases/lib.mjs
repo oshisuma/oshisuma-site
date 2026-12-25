@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import {
   MIN_PHOTOS, MAX_PHOTOS, SIZE_LIMITS, GBP_MIN_BYTES, FILE_NAME_RE, scanMetadata, isPublishable
 } from './photos.mjs';
+import { fixStoreName } from '../store-name.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://oshisuma.jp';
@@ -160,7 +161,8 @@ export function renderArticle(report, { shell = loadShell(), preview = false } =
     h1: renderH1(hp),
     body: renderBody(report)
   };
-  return shell.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in values ? values[k] : m));
+  // 下書きの店舗名の表記が違っていても、公開ページは正式表記にそろえる（承認済みの記録は変えない）
+  return fixStoreName(shell.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in values ? values[k] : m)));
 }
 
 // 一覧ページ（/repair/cases/）のカード1枚分。公開済みカードと同じ書き方
@@ -169,7 +171,7 @@ export function renderCard(report) {
   const photo = cardPhoto(report);
   const meta = [`<span>${esc(hp.date.slice(0, 4))}年</span>`];
   if (hp.titleArea) meta.push('<span aria-hidden="true">·</span>', `<span>${esc(hp.titleArea)}</span>`);
-  return `    <article class="case-list-card"><a href="${esc(articleUrl(hp))}">\n` +
+  return fixStoreName(`    <article class="case-list-card"><a href="${esc(articleUrl(hp))}">\n` +
     `      <div class="case-list-image">${picture(photo.webp, `<img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">`)}</div>\n` +
     '      <div class="case-list-body">\n' +
     `        <div class="case-list-meta">${meta.join('')}</div>\n` +
@@ -177,7 +179,7 @@ export function renderCard(report) {
     `        <p>${esc(hp.cardSummary)}</p>\n` +
     '        <span class="case-list-more">修理内容を詳しく見る →</span>\n' +
     '      </div>\n' +
-    '    </a></article>\n';
+    '    </a></article>\n');
 }
 
 // ---------------------------------------------------------------- Google最新情報
@@ -192,7 +194,7 @@ export function renderGbpPost(report) {
   return {
     languageCode: 'ja',
     topicType: 'STANDARD',
-    summary: gbp.summary,
+    summary: fixStoreName(gbp.summary),
     callToAction: { actionType: 'LEARN_MORE', url: SITE + articleUrl(hp) },
     media: photo ? [{ mediaFormat: 'PHOTO', sourceUrl: SITE + photo.src }] : []
   };
