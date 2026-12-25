@@ -2178,7 +2178,43 @@ if(!('IntersectionObserver' in window)){go();return}phase();var io=new Intersect
     }, true);
   })();
 
-  /* ---- ページ内リンク：移動は今まで通り（固定ヘッダー分の余白は scroll-padding-top）、URL には #… を残さない ----
+  /* ---- ページ内の移動（丸型ナビ・ヘッダー・本文の #… リンクで共通） ----
+     行き先の位置を移動中も毎回測り直すので、途中で文字や画像の読み込みにより高さが変わっても、見出しの位置に止まる。
+     着いたあとも少しの間だけ位置を見直す。お客様が画面に触れたら、すぐに止めて操作を優先する */
+  var travel = null; // 移動中の行き先 { id }
+  function stopTravel() {
+    if (!travel) return;
+    travel = null;
+    document.documentElement.style.scrollBehavior = '';
+  }
+  ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (t) { window.addEventListener(t, stopTravel, { passive: true, capture: true }); });
+  function travelTo(target, id) {
+    stopTravel();
+    var root = document.documentElement, me = travel = { id: id };
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function goal() {
+      if (!target) return 0;
+      var y = 0, hdr = $('#site-header'), bar = $('#sec-nav');
+      for (var el = target; el; el = el.offsetParent) y += el.offsetTop; // 表示の演出（transform）の影響を受けない位置
+      y -= (hdr ? hdr.offsetHeight : 56) + (bar ? bar.offsetHeight : 44) + 6;
+      return Math.max(0, Math.min(y, root.scrollHeight - window.innerHeight));
+    }
+    var from = window.scrollY, t0 = performance.now();
+    var dur = reduce ? 0 : Math.min(800, 400 + Math.abs(goal() - from) * .05);
+    var arrived = 0; // 着いた時刻。着いたあとに位置を直したら数え直す（最長6秒）
+    root.style.scrollBehavior = 'auto';
+    requestAnimationFrame(function step(now) {
+      if (travel !== me) return;
+      var t = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1, y = goal();
+      if (t < 1) y = from + (y - from) * (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      var off = Math.abs(window.scrollY - y) > 1;
+      if (off) window.scrollTo(0, y);
+      if (t >= 1 && (off || !arrived)) arrived = now;
+      if (!arrived || (now - arrived < 1500 && now - t0 < 6000)) requestAnimationFrame(step); else stopTravel();
+    });
+  }
+
+  /* ---- ページ内リンク：URL には #… を残さない ----
      （#… が残ると更新時にそのセクションから表示されてしまうため）。#top はページ最上部（HERO）へ */
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -2188,8 +2224,7 @@ if(!('IntersectionObserver' in window)){go();return}phase();var io=new Intersect
     var target = id && id !== 'top' ? document.getElementById(id) : null;
     if (!id || (id !== 'top' && !target)) return;
     e.preventDefault();
-    if (target) target.scrollIntoView({ block: 'start' });
-    else window.scrollTo({ top: 0 });
+    travelTo(target, id);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   });
 
@@ -2547,7 +2582,24 @@ if(!('IntersectionObserver' in window)){go();return}phase();var io=new Intersect
     var fadeR = $('#sec-fade-r');
     if (!bar || !track) return;
 
-    var secRaf = null, dragging = false;
+    var secRaf = null, dragging = false, shown = null, followTimer = 0, slide = 0;
+
+    // 選択中のボタンを中央へ寄せる。ページが動いている間は寄せない（指の下でボタンが動き、別のボタンを押してしまうため）
+    function center(id) {
+      var a = id && $('a[data-sec="' + id + '"]', track);
+      if (!a || dragging || id === shown) return;
+      shown = id;
+      var x0 = track.scrollLeft, t0 = performance.now(), me = ++slide;
+      var x1 = Math.max(0, Math.min(a.offsetLeft - track.clientWidth / 2 + a.offsetWidth / 2, track.scrollWidth - track.clientWidth));
+      requestAnimationFrame(function step(now) {
+        if (me !== slide) return;
+        var t = Math.min(1, Math.max(0, (now - t0) / 200));
+        track.scrollLeft = x0 + (x1 - x0) * (1 - Math.pow(1 - t, 3));
+        if (t < 1) requestAnimationFrame(step);
+      });
+    }
+    function holdTrack() { slide++; clearTimeout(followTimer); }
+    ['touchstart', 'pointerdown', 'wheel'].forEach(function (t) { track.addEventListener(t, holdTrack, { passive: true }); });
 
     function onScroll() {
       if (secRaf) return;
@@ -2556,8 +2608,9 @@ if(!('IntersectionObserver' in window)){go();return}phase();var io=new Intersect
         var hdr = $('#site-header');
         var h = hdr ? hdr.offsetHeight : 56;
         var bh = bar.offsetHeight || 44;
-        document.documentElement.style.scrollPaddingTop = (h + bh + 6) + 'px';
-        bar.style.top = h + 'px';
+        var pad = (h + bh + 6) + 'px';
+        if (document.documentElement.style.scrollPaddingTop !== pad) document.documentElement.style.scrollPaddingTop = pad;
+        if (bar.style.top !== h + 'px') bar.style.top = h + 'px';
         var hero = $('#top');
         var show = window.scrollY > (hero ? hero.offsetHeight * 0.6 : 400);
         bar.classList.toggle('show', show);
@@ -2568,13 +2621,14 @@ if(!('IntersectionObserver' in window)){go();return}phase();var io=new Intersect
           if (el && el.getBoundingClientRect().top <= line) active = id;
         });
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = SEC_IDS[SEC_IDS.length - 1];
+        // ボタンで移動している間は、通り過ぎるセクションではなく行き先を選択状態にする
+        if (travel) active = SEC_IDS.indexOf(travel.id) < 0 ? null : travel.id;
         $all('a[data-sec]', track).forEach(function (a) {
-          var isActive = a.getAttribute('data-sec') === active;
-          a.classList.toggle('active', isActive);
-          if (isActive && !dragging) {
-            track.scrollTo({ left: a.offsetLeft - track.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
-          }
+          a.classList.toggle('active', a.getAttribute('data-sec') === active);
         });
+        clearTimeout(followTimer);
+        if (travel) center(active);
+        else followTimer = setTimeout(function () { center(active); }, 180);
         // 「トップ」（スマホ）は、まだどのセクションにも入っていない＝HERO 表示中に選択状態
         var topChipEl = $('#sec-top');
         if (topChipEl) topChipEl.classList.toggle('active', !active);

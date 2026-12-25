@@ -133,6 +133,9 @@ export function createAreaTop({ home: rawHome, extraCss, store, areas, mapUrl, c
   js = once(js, "'data/google-reviews.json'", "'/data/google-reviews.json'", '口コミ件数の読み込み先');
   js = js.replace(/var SEC_IDS = \[[^\]]*\];/, () => `var SEC_IDS = ${JSON.stringify(nav.map((x) => x.id))};`);
   if (!js.includes('"visit"')) throw new Error('トップページの SEC_IDS が見つかりません。');
+  // 丸型ナビの行き先が、ページの中に1つだけあることを確かめる（トップページと、できた地域ページの両方で使う）
+  const checkNav = (html, name, ids) => { for (const id of ids) { const n = html.split(` id="${id}"`).length - 1; if (n !== 1) throw new Error(`${name}：上部ナビの行き先「#${id}」が ${n} か所あります（1か所だけにしてください）。`); } };
+  checkNav(home, 'トップページ', homeIds);
   js = `/* tools/build-area-pages.mjs が index.html のスクリプトから作成。直接編集しない */\n${js}`;
   const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
 
@@ -247,6 +250,7 @@ export function createAreaTop({ home: rawHome, extraCss, store, areas, mapUrl, c
     // このページにない項目へのリンクは、本店トップの同じ項目へ
     const ids = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
     body = body.replace(/href="#([a-z0-9-]+)"/g, (m, id) => (ids.has(id) ? m : `href="/#${id}"`));
+    checkNav(body, a.name, nav.map((x) => x.id));
 
     return `<!DOCTYPE html>
 <html lang="ja">
