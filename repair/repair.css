@@ -1322,3 +1322,7 @@ html{scroll-padding-top:122px}
 /* ヘッダーの店舗名：大きさ・太さ・字間はトップページ（#hdr-tagline・#hdr-brand）と同じ値。全幅で共通 */
 .head .brand .brand-words small{font-size:clamp(10.5px,2.1vw,11.5px)!important;font-weight:700;letter-spacing:.03em;white-space:nowrap}
 .head .brand .brand-words b{font-size:clamp(14.5px,2.8vw,17px);font-weight:900;letter-spacing:.01em;white-space:nowrap}
+
+/* 日本語の改行（docs/line-break-rules.md）：文節の区切り <wbr/> は tools/phrase.mjs が入れる */
+:lang(ja) body,body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}:where(#reviews,header,nav,button,.map-btn,#hero-heading,.repair-modal,[data-no-phrase]){word-break:normal;word-break:auto-phrase}
+p,dd{text-wrap:pretty}

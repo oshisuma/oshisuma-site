@@ -1,0 +1,11 @@
+{
+  "_説明": "記事ページのない、以前からトップページに載せていた修理事例。文章と写真はトップページに掲載済みのものだけ。新しい事例はここに足さない（承認画面から記事として公開する）",
+  "cases": [
+    { "area": "水戸市", "device": "iPhone", "service": "バッテリー交換", "category": "iphone", "summary": "充電がすぐ減る・突然電源が落ちる症状。当日中にお返ししました。",
+      "image": { "src": "/optimized/uploads/iphone-battery-replacement-repair.webp", "srcset": "/optimized/uploads/iphone-battery-replacement-repair-343w.webp 343w, /optimized/uploads/iphone-battery-replacement-repair.webp 687w", "width": 687, "height": 1536, "alt": "iPhoneを開けてバッテリーを交換している作業の様子" } },
+    { "area": "茨城町", "device": "Android", "service": "画面交換", "category": "android", "summary": "画面の不具合でご相談。内部を開けて画面パーツを交換しました。",
+      "image": { "src": "/optimized/uploads/android-screen-repair-disassembly.webp", "srcset": "/optimized/uploads/android-screen-repair-disassembly-480w.webp 480w, /optimized/uploads/android-screen-repair-disassembly-768w.webp 768w, /optimized/uploads/android-screen-repair-disassembly.webp 960w", "width": 960, "height": 1280, "alt": "Androidスマートフォンの内部と画面パーツを分解している修理作業" } },
+    { "area": "茨城町", "device": "Nintendo Switch", "service": "Joy-Con修理", "category": "switch", "summary": "スティックが勝手に動く症状。動作確認してお渡し。",
+      "image": { "src": "/optimized/uploads/nintendo-switch-joycon-repair.webp", "srcset": "/optimized/uploads/nintendo-switch-joycon-repair-480w.webp 480w, /optimized/uploads/nintendo-switch-joycon-repair-768w.webp 768w, /optimized/uploads/nintendo-switch-joycon-repair.webp 1152w", "width": 1152, "height": 1536, "alt": "修理中のNintendo SwitchのJoy-Conと、そばに置かれた細かい部品" } }
+  ]
+}

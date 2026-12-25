@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const run = (f, ...args) => { console.log(`\n■ ${f} ${args.join(' ')}`); return spawnSync(process.execPath, [fileURLToPath(new URL(f, import.meta.url)), ...args], { stdio: 'inherit' }).status === 0; };
-const steps = ['store-name.mjs', 'map-buttons.mjs', 'faq.mjs', 'build-area-pages.mjs'];
+const steps = ['store-name.mjs', 'map-buttons.mjs', 'faq.mjs', 'case-pages.mjs', 'phrase.mjs', 'build-area-pages.mjs'];
 let ok = true;
 if (!process.argv.includes('--check')) {
   // 地域ページを作り直す前は、確認結果に古いページの分も出るため、最後の確認で判断する

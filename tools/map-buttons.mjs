@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { stripPhrase } from './phrase.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OPEN_URL = 'https://maps.app.goo.gl/Yyu5oE9d9i3NH4rD6?g_st=ac'; // 店舗をGoogleマップで開く
@@ -15,7 +16,7 @@ export const routeButton = (url, cls = '') => `<a class="map-btn map-btn--route$
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check'), problems = [], changed = [];
-  const read = (f) => readFileSync(path.join(root, f), 'utf8');
+  const read = (f) => stripPhrase(readFileSync(path.join(root, f), 'utf8')); // 改行の区切りは、あとで phrase.mjs が入れ直す
   const put = (f, before, after) => {
     if (before === after) return;
     if (check) problems.push(`${f}：共通のマップボタンが反映されていません。`);

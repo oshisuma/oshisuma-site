@@ -103,7 +103,7 @@ function splitBlocks(home) {
   return { open: body.slice(0, list[0].at), blocks: list.map((b, i) => ({ id: b.id, html: body.slice(b.at, list[i + 1]?.at) })) };
 }
 
-export function createAreaTop({ home: rawHome, extraCss, store, areas, mapUrl, caseHtml, areaVersion, site }) {
+export function createAreaTop({ home: rawHome, extraCss, store, areas, mapUrl, areaCases, areaVersion, site }) {
   const nightCss = cut(rawHome, '<link rel="stylesheet" href="/components/night-emergency/', '>', '夜間案内のCSS');
   const home = rawHome.replace(/<!--[\s\S]*?-->/g, '');
   const abs = (s) => s
@@ -200,9 +200,7 @@ export function createAreaTop({ home: rawHome, extraCss, store, areas, mapUrl, c
     const s = section('cases');
     const grid = s.indexOf('    <div id="cases-grid">'), more = s.lastIndexOf('    <div data-reveal style="display:flex;justify-content:center');
     if (grid < 0 || more < 0) throw new Error('修理事例の区切りが見つかりません。');
-    // トップページだけに載っている、この地域の事例の案内（areas.json の homeCases）
-    const own = (a.homeCases || []).length ? `    <p class="at-note">このほか、${esc(a.name)}からご来店のお客様の${a.homeCases.map((t) => { if (!home.includes(`>${t}</span>`)) throw new Error(`トップの修理事例に「${t}」がありません。`); return `「${esc(t)}」`; }).join('')}も<a href="/#cases">トップページの修理事例</a>でご紹介しております。</p>\n` : '';
-    return `${s.slice(0, grid)}    <p class="at-note">${esc(a.name)}からの事例があるときは先に、そのほかは新しい順にご紹介いたします。地域名は、実際にご来店いただいたお客様の地域です。</p>\n    <div class="area-cases" data-case-area="${esc(a.name)}">\n${caseHtml(a.name)}</div>\n${own}${s.slice(more)}`;
+    return `${s.slice(0, grid)}${areaCases(a.name)}${s.slice(more)}`;
   }
 
   const visit = (a) => `<section id="visit" class="at-sec at-warm"><div class="at-wrap">
@@ -276,7 +274,6 @@ ${nightCss}
 <body class="area-top">
 ${body}
 <script src="/area/top.js?v=${hash(js)}" defer></script>
-<script src="/area/cases.js?v=${areaVersion}" defer></script>
 <script src="/area/back.js?v=${areaVersion}" defer></script>
 </body>
 </html>

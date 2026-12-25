@@ -31,6 +31,11 @@ import { isPublishable } from './photos.mjs';
 import { loadPrivacy, CHECK_ITEMS } from './privacy.mjs';
 import { verifySetSignature, assertPhotoSafety } from './handoff.mjs';
 import { checkStoreName, describe } from '../store-name.mjs';
+import { stripPhrase } from '../phrase.mjs';
+import { withoutCaseBlocks } from '../case-pages.mjs';
+
+// 事例を1件公開したときに、自動で反映されるページ（トップ・機種別・基板修理・地域別・ほかの記事の関連リンク）
+const REFLECTED = /^(?:index\.html|repair\/(?:iphone|android|ipad|switch|board)\/index\.html|area\/[a-z-]+\/index\.html|repair\/cases\/\d{4}-[a-z0-9-]+\/index\.html)$/;
 
 export const PAGES_PROJECT = 'oshisuma-site';
 
@@ -251,6 +256,12 @@ export async function main(argv) {
   res = node('publish.mjs', ['--candidates', prepared, '--mode', 'production']);
   console.log(res.out.trim().replace(/^/gm, '  '));
   if (res.code !== 0 || !/○ (公開用に作成|新しい版に更新)：/.test(res.out)) stop('記事を作れませんでした（上の理由を確認してください）。');
+  // 公開した事例を、関係するページへ反映する（tools/case-pages.mjs）
+  for (const f of ['../case-pages.mjs', '../phrase.mjs', '../build-area-pages.mjs']) {
+    res = node(f, []);
+    console.log(res.out.trim().replace(/^/gm, '  '));
+    if (res.code !== 0) stop(`関係するページへの反映ができませんでした（${f}）。`);
+  }
   const notes = JSON.parse(readFileSync(prepared, 'utf8')).candidates[0].report.media.filter((m) => m.qualityNote).map((m) => `写真 ${m.id}：${m.qualityNote}`);
   // 写真のプライバシー確認の記録（誰でも見られるため、メモは入れない。処理した範囲・方法・理由だけ）
   const privacyRec = { reportId: id, version: 1, checkedBy: privacy.checkedBy || 'AI（Claude Code）', checkedAt: privacy.checkedAt || '', photos: {} };
@@ -270,9 +281,13 @@ export async function main(argv) {
   // 先頭の2文字は状態（例「 M」「??」）。trim すると1行目がずれるため、そのまま読む
   const changed = gitRaw(['status', '--porcelain', '-uall']).split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''));
   const allowed = (f) => f === `repair/cases/${hp.slug}/index.html` || f === 'repair/cases/index.html' || f === 'sitemap.xml' ||
-    f === `content/case-reports/published/${id}.json` || f === 'content/case-reports/_logs/publish.jsonl' || f === `content/case-reports/photo-privacy/${id}.json` || /^repair\/cases\/images\/[a-z0-9-]+\.(jpg|webp)$/.test(f);
+    f === `content/case-reports/published/${id}.json` || f === 'content/case-reports/_logs/publish.jsonl' || f === `content/case-reports/photo-privacy/${id}.json` || /^repair\/cases\/images\/[a-z0-9-]+\.(jpg|webp)$/.test(f) || REFLECTED.test(f);
   const odd = changed.filter((f) => !allowed(f));
   if (odd.length) stop(`予定外のファイルが変わっています（記録しません）：${odd.join('、')}`);
+  // 反映先のページは、修理事例の欄だけが変わっていることを確かめる（ほかの場所が変わっていたら止める）
+  const rest = (s) => withoutCaseBlocks(stripPhrase(s.replace(/\r\n/g, '\n')));
+  const touched = changed.filter((f) => REFLECTED.test(f) && f !== `repair/cases/${hp.slug}/index.html` && rest(gitRaw(['show', `HEAD:${f}`])) !== rest(readFileSync(join(ROOT, f), 'utf8')));
+  if (touched.length) stop(`修理事例の欄以外が変わっているページがあります（記録しません）：${touched.join('、')}`);
   // 正式店舗名と違う表記があれば、記録・送信の前に止める（この作業で変わったファイルだけを見る）
   const names = checkStoreName(ROOT, changed);
   if (names.length) stop(`店舗名の表記が違います（記録しません）：${names.map(describe).join('、')}`);
