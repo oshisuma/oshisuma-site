@@ -16,7 +16,7 @@ const overlayHTML=`
         <div class="repair-step-title"><b>STEP 1</b><h3>QRコードを読み取る</h3></div>
         <p>お手元のスマートフォンをご用意ください。スマホのカメラでQRコードを読み取ると、LINEが開きます。</p>
         <div class="repair-qr-details">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=460x460&amp;margin=8&amp;data=https%3A%2F%2Flin.ee%2F5w0kuAG" width="200" height="200" loading="lazy" decoding="async" alt="オシスマの公式LINEにアクセスするQRコード" class="repair-qr-image">
+          <img src="/uploads/line-official-qr.png" width="200" height="200" loading="lazy" decoding="async" alt="オシスマの公式LINEにアクセスするQRコード" class="repair-qr-image">
           <ol>
             <li>スマホのカメラを開く</li>
             <li>QRコードにカメラを向ける（撮影は不要です）</li>
