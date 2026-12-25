@@ -2,7 +2,7 @@ name: Case handoff (approved repair cases to preview PR)
 
 # 承認画面で承認された修理事例（Googleドライブ approved フォルダの公開セット）を取りに行き、
 # 作業用ブランチ・Cloudflare のプレビュー・GitHubのレビュー（PR）を自動で作る。
-# - main には書き込まない。本番公開は、オーナーが PR を承認・統合したときだけ
+# - 本番公開は、オーナーが PR を統合したときだけ。変数 CASE_AUTO_MERGE=on にしたときだけ、承認画面の承認1回で統合まで進める
 # - 公開セット（報告・元の写真）はリポジトリに入れない（ランナーの一時フォルダで使って消す）
 # - 秘密の設定は Environment「case-handoff」（main からの実行に限定）から読む。プルリクエストでは動かない
 # - 止まったものがあれば、この実行は「失敗」になり、GitHub からメールで知らせが届く
@@ -12,6 +12,11 @@ on:
     # 30分ごと（GitHub の混雑で数分遅れることがある）
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      retry_failed:
+        description: 止まったものも、もう一度行う
+        type: boolean
+        default: false
 
 permissions:
   contents: write        # 作業用ブランチ・記録用ブランチ（case-handoff-state）を送る
@@ -26,7 +31,7 @@ jobs:
   handoff:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: case-handoff
 
     steps:
@@ -53,4 +58,6 @@ jobs:
           CASE_APPROVER_SHA256: ${{ secrets.CASE_APPROVER_SHA256 }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PHOTO_BROWSER_PATH: /usr/bin/google-chrome
+          CASE_AUTO_MERGE: ${{ vars.CASE_AUTO_MERGE }}      # on のときだけ、承認画面の承認1回で本番公開まで進める（初期は設定なし＝オフ）
+          CASE_RETRY_FAILED: ${{ inputs.retry_failed }}
         run: node tools/cases/cloud-handoff.mjs

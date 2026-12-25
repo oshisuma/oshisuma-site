@@ -33,6 +33,7 @@ import { verifySetSignature, assertPhotoSafety } from './handoff.mjs';
 import { checkStoreName, describe } from '../store-name.mjs';
 import { stripPhrase } from '../phrase.mjs';
 import { withoutCaseBlocks } from '../case-pages.mjs';
+import { socialMarkdown } from './social.mjs';
 
 // 事例を1件公開したときに、自動で反映されるページ（トップ・機種別・基板修理・地域別・ほかの記事の関連リンク）
 const REFLECTED = /^(?:index\.html|repair\/(?:iphone|android|ipad|switch|board)\/index\.html|area\/[a-z-]+\/index\.html|repair\/cases\/\d{4}-[a-z0-9-]+\/index\.html)$/;
@@ -146,7 +147,7 @@ const stamp = () => new Date(Date.now() + 9 * 3600000).toISOString().replace(/[-
 class Stop extends Error {}
 const stop = (msg) => { throw new Stop(msg); };
 
-async function waitPreview(url, mark, minutes = 10) {
+export async function waitPreview(url, mark, minutes = 10) {
   const until = Date.now() + minutes * 60000;
   while (Date.now() < until) {
     try {
@@ -323,7 +324,7 @@ export async function main(argv) {
   const prUrl = `https://github.com/oshisuma/oshisuma-site/compare/main...${branch}?expand=1`;
   if (push) console.log(`  GitHubのレビュー（PR）を作るページ：${prUrl}`);
   console.log('  まだ本番には公開していません。オーナーがプレビューを確認し、承認してから main に統合します。');
-  return { work, title, slug: hp.slug, branch, articleUrl, listUrl: `${base}${CASES_URL}`, notes, prUrl, previewReady, reportId: id, revision: c.revision, hpFp: c.approval.hp.fp };
+  return { work, title, slug: hp.slug, branch, articleUrl, listUrl: `${base}${CASES_URL}`, notes, prUrl, previewReady, sha: git(['rev-parse', 'HEAD']), liveUrl: `${SITE}${CASES_URL}${hp.slug}/`, social: socialMarkdown(r), reportId: id, revision: c.revision, hpFp: c.approval.hp.fp };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

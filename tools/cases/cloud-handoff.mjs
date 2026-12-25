@@ -14,7 +14,9 @@
 //
 // 守ること
 // - 公開セット（スタッフの報告・元の写真を含む）はリポジトリに入れない。リポジトリの外の一時フォルダで使い、終わったら消す
-// - リポジトリに入るのは、承認された記事・一覧・サイトマップ・撮影情報を消した公開用の画像・公開の記録だけ（run-approved.mjs の確認）
+// - 確認待ちの PR があるうちは次の記事を作らない。失敗した分は、続きから行う（--retry-failed で、止めたものもやり直す）
+// - 変数 CASE_AUTO_MERGE=on のときだけ、承認画面の承認1回で本番公開まで進める（初期はオフ）
+// - リポジトリに入るのは、承認された記事・一覧・関係するページの事例欄・サイトマップ・撮影情報を消した公開用の画像・公開の記録だけ（run-approved.mjs の確認）
 // - main には書き込まない。PR を作るだけで、統合（＝本番公開）はオーナーが GitHub で承認したときだけ
 // - 署名がない・一致しない公開セット、AIの写真チェックが未実施・失敗・不明の写真、オーナーの確認の記録がない写真は止める
 // - 処理した公開セットは、記録用ブランチ（case-handoff-state）にファイルIDと結果だけを残す（顧客情報・記事の中身は入れない）
@@ -27,9 +29,15 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './lib.mjs';
-import { main as runApproved, branchName } from './run-approved.mjs';
+import { main as runApproved, branchName, waitPreview } from './run-approved.mjs';
 
 export const STATE_BRANCH = 'case-handoff-state';
+// 承認1回での公開（スイッチ）：GitHub の変数 CASE_AUTO_MERGE が on のときだけ。初期はオフ＝PR をオーナーが統合するまで公開しない
+export const autoMergeOn = (env = process.env) => env.CASE_AUTO_MERGE === 'on';
+// 途中まで進んでいて、次の実行で続きから行うもの（記事やブランチは作り直さない）
+const RESUME = ['pr-failed', 'preview-wait', 'merge-failed', 'live-wait'];
+const MAX_TRIES = 5;
+const TIME_LIMIT = 20 * 60000;   // 1回の実行で新しい記事に取りかかるのは20分まで。残りは次の実行で続ける
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 
 const git = (args, input) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', input, stdio: [input == null ? 'ignore' : 'pipe', 'pipe', 'pipe'] }).trim();
@@ -133,6 +141,7 @@ export function prBody(out) {
     '',
     '※ Googleビジネスプロフィールへの投稿は、API の審査が終わるまで行いません。',
     '',
+    ...(out.social ? [out.social, ''] : []),
     '🤖 自動作成（tools/cases/cloud-handoff.mjs）'
   ].join('\n');
 }
@@ -164,6 +173,27 @@ export async function createPr(out, env = process.env, fetchFn = fetch) {
   return { number: pr.number, url: pr.html_url };
 }
 
+// ---------------------------------------------------------------- GitHub：確認待ちの PR・統合
+async function gh(path, env, fetchFn, init = {}) {
+  const res = await fetchFn(`${env.GITHUB_API_URL || 'https://api.github.com'}/repos/${env.GITHUB_REPOSITORY || 'oshisuma/oshisuma-site'}${path}`, { ...init, headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'content-type': 'application/json', 'user-agent': 'oshisuma-case-handoff' } });
+  return { status: res.status, ok: res.ok, json: await res.json().catch(() => ({})) };
+}
+// まだ統合していない修理事例の PR（あるうちは次の記事を作らない。一覧やトップを同時に変えて、ぶつかるのを防ぐ）
+export async function waitingPr(state, env, fetchFn) {
+  const res = await gh('/pulls?state=open&per_page=100', env, fetchFn);
+  if (!res.ok) throw new Error(`確認待ちの PR を調べられませんでした（${res.status}）。`);
+  const mine = new Set(Object.values(state.sets).map((r) => r.branch).filter(Boolean));
+  return res.json.find((p) => mine.has(p.head && p.head.ref)) || null;
+}
+// 承認済みの公開セットから作った PR を統合し、本番に出たことを確かめる。sha を渡し、確認した内容と違うものは統合しない
+export async function publishPr(rec, env, fetchFn, { waitLive = waitPreview } = {}) {
+  if (!autoMergeOn(env)) throw new Error('承認1回での公開はオフです。');
+  if (!/^work\/case-[a-z0-9]+-v\d+$/.test(rec.branch || '') || !/^[0-9a-f]{40}$/.test(rec.sha || '')) throw new Error('統合する内容の記録がありません。');
+  const res = await gh(`/pulls/${rec.number}/merge`, env, fetchFn, { method: 'PUT', body: JSON.stringify({ merge_method: 'merge', sha: rec.sha }) });
+  if (!res.ok || !res.json.merged) throw new Error(`PR を統合できませんでした（${res.status}${res.json.message ? `：${String(res.json.message).slice(0, 120)}` : ''}）。GitHub アプリから手で統合することもできます。`);
+  return waitLive(rec.live, rec.live);
+}
+
 // ---------------------------------------------------------------- 本体
 export async function cloudHandoff(argv = [], env = process.env, deps = {}) {
   const fetchFn = deps.fetch || fetch;
@@ -176,18 +206,63 @@ export async function cloudHandoff(argv = [], env = process.env, deps = {}) {
 
   const token = await driveToken(env.GDRIVE_SA_KEY, env, fetchFn);
   const files = await listSets(token, env.CASE_APPROVED_FOLDER_ID, env, fetchFn);
-  const { state, parent } = loadState();
-  const todo = files.filter((f) => !state.sets[stateKey(f)]);
+  const loaded = loadState(), state = loaded.state;
+  let parent = loaded.parent;
+  // 止めたもの（stopped）は、オーナーが「失敗した分をやり直す」を選んだときだけ、もう一度行う
+  const retryStopped = argv.includes('--retry-failed') || env.CASE_RETRY_FAILED === 'true';
+  const todo = files.filter((f) => { const s = state.sets[stateKey(f)]; return !s || (RESUME.includes(s.result) && (retryStopped || (s.tries || 1) < MAX_TRIES)) || (retryStopped && s.result === 'stopped'); });
   console.log(`approved フォルダの公開セット：${files.length}件（新しいもの ${todo.length}件）`);
   const results = [];
   if (dry || !todo.length) return results;
 
+  const auto = autoMergeOn(env), started = Date.now();
+  const save = () => { parent = saveState(state, parent, `修理事例の自動受け渡し：${results.map((r) => r.result).join('・')}`); };
+  const waitLive = argv.includes('--no-wait') ? async () => true : waitPreview;
+  // PR を作り（あれば使い）、承認1回での公開がオンなら、統合して本番を確かめるところまで進める
+  const advance = async (rec, out, f) => {
+    if (rec.result !== 'live-wait') {
+      // 続きから行うときは、前に作った PR をそのまま使う（二重に作らない）
+      const pr = rec.number ? { url: rec.pr, number: rec.number } : await createPr(out, env, fetchFn);
+      Object.assign(rec, { result: 'pr', pr: pr.url, number: pr.number });
+      console.log(`○ PR：${pr.url}\n  プレビュー：${rec.preview}`);
+      if (!auto) return;
+      if (!argv.includes('--no-wait') && rec.previewReady !== true) {
+        rec.previewReady = await waitLive(rec.preview, rec.live);
+        if (!rec.previewReady) { Object.assign(rec, { result: 'preview-wait', reason: 'プレビューがまだできていません。次の実行で続けます。' }); return; }
+      }
+      // 統合の直前に、公開セットが approved フォルダに残っていること（承認が取り消されていないこと）を確かめる
+      if (!(await listSets(token, env.CASE_APPROVED_FOLDER_ID, env, fetchFn)).some((x) => stateKey(x) === stateKey(f))) { Object.assign(rec, { result: 'stopped', reason: '公開セットが approved フォルダからなくなったため、公開しませんでした。' }); return; }
+      Object.assign(rec, { result: 'merge-failed' });
+      const live = await publishPr(rec, env, fetchFn, { waitLive });
+      Object.assign(rec, live ? { result: 'published' } : { result: 'live-wait', reason: '統合しました。本番に出たことは、次の実行で確かめます。' });
+    } else if (await waitLive(rec.live, rec.live)) rec.result = 'published';
+    if (rec.result === 'published') { delete rec.reason; console.log(`○ 公開しました：${rec.live}`); }
+  };
   const tmp = mkdtempSync(join(tmpdir(), 'oshisuma-handoff-'));   // リポジトリの外。最後に消す
   try {
     for (const f of todo) {
-      const rec = { file: f.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 120), at: new Date().toISOString() };
-      console.log(`\n=== ${rec.file}`);
+      const prev = state.sets[stateKey(f)];
+      const resume = prev && RESUME.includes(prev.result) && prev.sha;
+      if (!resume) {
+        if (Date.now() - started > TIME_LIMIT) { console.log('\n残りは次の実行で続けます（時間の上限）。'); break; }
+        const open = await waitingPr(state, env, fetchFn);
+        if (open) { console.log(`\n確認待ちの PR（#${open.number}）があるため、残りの記事は、統合または終了したあとの実行で作ります。`); break; }
+      }
+      const rec = { ...(resume ? prev : {}), file: f.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 120), at: new Date().toISOString(), tries: ((prev && prev.tries) || 0) + 1 };
+      console.log(`\n=== ${rec.file}${resume ? '（続きから）' : ''}`);
       try {
+        if (resume) {
+          const now = tryGit(['ls-remote', '--heads', 'origin', rec.branch]) || '';
+          if (rec.result !== 'live-wait' && !now.startsWith(rec.sha)) throw new Error('作業用ブランチの内容が、作ったときと違います（公開しません）。');
+          // 前回のあとに統合されていれば（オーナーが手で統合した場合も）、統合はせず、本番の確認だけ行う
+          if (rec.number && rec.result !== 'live-wait') {
+            const pr = await gh(`/pulls/${rec.number}`, env, fetchFn);
+            if (pr.ok && pr.json.merged) rec.result = 'live-wait';
+            else if (pr.ok && pr.json.state === 'closed') throw new Error('PR が統合されずに閉じられたため、公開しません。');
+          }
+          try { await advance(rec, { branch: rec.branch, title: rec.title, articleUrl: rec.preview, listUrl: rec.preview.replace(/[^/]+\/$/, ''), reportId: rec.reportId, revision: rec.revision, hpFp: rec.hpFp }, f); }
+          catch (e) { rec.reason = String(e.message).slice(0, 200); if (rec.result === 'pr') rec.result = 'pr-failed'; console.log(`△ ${rec.reason}`); }
+        } else {
         const setPath = await downloadSet(token, f, tmp, env, fetchFn);
         // すでに同じ版の作業用ブランチがあれば、そのまま（二重に作らない）
         let br = null;
@@ -196,16 +271,18 @@ export async function cloudHandoff(argv = [], env = process.env, deps = {}) {
           Object.assign(rec, { result: 'exists', branch: br });
         } else {
           const out = await run(['--set', setPath, '--owner-check', '--require-signature', '--push', '--work', join(tmp, `work-${f.id}`), ...(argv.includes('--no-wait') ? ['--no-wait'] : [])]);
-          Object.assign(rec, { branch: out.branch, preview: out.articleUrl, previewReady: out.previewReady });
+          Object.assign(rec, { branch: out.branch, preview: out.articleUrl, previewReady: out.previewReady, sha: out.sha, live: out.liveUrl, title: out.title, reportId: out.reportId, revision: out.revision, hpFp: out.hpFp });
           try {
-            const pr = await createPr(out, env, fetchFn);
-            Object.assign(rec, { result: 'pr', pr: pr.url });
-            console.log(`○ PR：${pr.url}\n  プレビュー：${out.articleUrl}`);
+            await advance(rec, out, f);
           } catch (e) {
+            if (rec.pr) { rec.reason = String(e.message).slice(0, 200); console.log(`△ PR まではできましたが、公開はまだです（${rec.reason}）`); }
+            else {
             // ブランチとプレビューはできている。PR だけ手で作れるように、作るページを残す（実行は「失敗」にして知らせる）
             Object.assign(rec, { result: 'pr-failed', compare: out.prUrl, reason: String(e.message).slice(0, 200) });
             console.log(`△ プレビューはできましたが、PR を作れませんでした（${rec.reason}）。PR を作るページ：${out.prUrl}`);
+            }
           }
+        }
         }
       } catch (e) {
         // 理由は公開の記録に残るため、短く（報告の中身は入れない。run-approved の理由は写真ID・項目名だけ）
@@ -216,14 +293,14 @@ export async function cloudHandoff(argv = [], env = process.env, deps = {}) {
       }
       state.sets[stateKey(f)] = rec;
       results.push(rec);
+      save();   // 1件ごとに記録する（途中で止まっても、済んだものを繰り返さない）
       if (tryGit(['status', '--porcelain'])) { rec.note = '記録していない変更が残ったため、ここで止めました。'; break; }
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  saveState(state, parent, `修理事例の自動受け渡し：${results.map((r) => r.result).join('・')}`);
   if (env.GITHUB_STEP_SUMMARY) {
-    writeFileSync(env.GITHUB_STEP_SUMMARY, results.map((r) => `- ${r.result === 'pr' ? '○' : r.result === 'stopped' ? '×' : '・'} ${r.file}：${r.pr || r.reason || r.result}`).join('\n') + '\n', { flag: 'a' });
+    writeFileSync(env.GITHUB_STEP_SUMMARY, results.map((r) => `- ${['pr', 'published'].includes(r.result) ? '○' : r.result === 'stopped' ? '×' : '・'} ${r.file}：${r.pr || r.reason || r.result}`).join('\n') + '\n', { flag: 'a' });
   }
   return results;
 }
@@ -231,6 +308,6 @@ export async function cloudHandoff(argv = [], env = process.env, deps = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   cloudHandoff(process.argv.slice(2)).then((results) => {
     // 止まったものがあれば失敗にする（GitHub がオーナーにメールで知らせる）
-    if (results.some((r) => r.result === 'stopped' || r.result === 'pr-failed' || r.note)) process.exit(1);
+    if (results.some((r) => ['stopped', 'pr-failed', 'merge-failed'].includes(r.result) || r.note)) process.exit(1);
   }).catch((e) => { console.error(`× ${e.message}`); process.exit(1); });
 }

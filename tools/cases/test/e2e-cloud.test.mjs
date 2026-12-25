@@ -64,14 +64,18 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
     delete badReport.media[0].aiCheck;
     const bad = fakeSet(badReport, photos);
     const files = [
-      { id: 'FILEgood000001', name: 'R-20261123-e2e0c0de-v3-aaaaaaaa-set.json', body: Buffer.from(JSON.stringify(good, null, 2)) },
-      { id: 'FILEbad0000002', name: 'R-20261123-e2ebad01-v3-bbbbbbbb-set.json', body: Buffer.from(JSON.stringify(bad, null, 2)) }
+      { id: 'FILEbad0000002', name: 'R-20261123-e2ebad01-v3-bbbbbbbb-set.json', body: Buffer.from(JSON.stringify(bad, null, 2)) },
+      // 鍵が違う（承認画面が作ったものではない）公開セット
+      { id: 'FILEforged0003', name: 'R-20261123-e2ef0f0f-v3-cccccccc-set.json', body: Buffer.from(JSON.stringify(fakeSet(fakeReport({ reportId: 'R-20261123-e2ef0f0f', slugDate: '2026-11-21' }), photos, { key: 'forged-key' }))) },
+      { id: 'FILEgood000001', name: 'R-20261123-e2e0c0de-v3-aaaaaaaa-set.json', body: Buffer.from(JSON.stringify(good, null, 2)) }
     ];
 
     // 3) 模擬の Google（トークン・Drive）と GitHub API
     const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
     const sa = { type: 'service_account', client_email: 'handoff@example.invalid', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
-    const seen = { token: 0, list: 0, download: [], prs: [], labels: [] };
+    const seen = { token: 0, list: 0, download: [], prs: [], labels: [], merges: 0, refuse: 1 };
+    // 模擬の統合：一時リポジトリの main に、本物と同じ「統合の記録」を作る
+    const mergeIn = (p) => { const tree = g(bare, ['merge-tree', '--write-tree', 'main', p.head]).split('\n')[0]; const c = g(bare, ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit-tree', tree, '-p', 'main', '-p', p.head, '-m', 'merge']); g(bare, ['update-ref', 'refs/heads/main', c]); p.merged = true; };
     server = createServer(async (req, res) => {
       let body = ''; for await (const c of req) body += c;
       const u = new URL(req.url, 'http://x');
@@ -93,8 +97,17 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
       }
       if (u.pathname.startsWith('/gh/')) {
         if (req.headers.authorization !== 'Bearer gh-test-token') return json(401, {});
-        if (u.pathname === '/gh/repos/oshisuma/oshisuma-site/pulls' && req.method === 'POST') { const p = JSON.parse(body); seen.prs.push(p); return json(201, { number: 101, html_url: 'https://github.example.invalid/pull/101' }); }
-        if (u.pathname === '/gh/repos/oshisuma/oshisuma-site/issues/101/labels') { seen.labels.push(JSON.parse(body)); return json(200, []); }
+        if (u.pathname === '/gh/repos/oshisuma/oshisuma-site/pulls' && req.method === 'POST') { const p = JSON.parse(body); seen.prs.push(p); const n = 100 + seen.prs.length; return json(201, { number: n, html_url: `https://github.example.invalid/pull/${n}` }); }
+        if (u.pathname.endsWith('/pulls')) return json(200, seen.prs.map((p, i) => ({ number: 101 + i, html_url: `https://github.example.invalid/pull/${101 + i}`, head: { ref: p.head }, open: !p.merged })).filter((p) => p.open && (!u.searchParams.get('head') || u.searchParams.get('head') === `oshisuma:${p.head.ref}`)));
+        const one = u.pathname.match(/\/pulls\/(\d+)(\/merge)?$/), pr = one && seen.prs[one[1] - 101];
+        if (pr && !one[2]) return json(200, { number: +one[1], state: pr.merged ? 'closed' : 'open', merged: !!pr.merged });
+        if (pr && req.method === 'PUT') {
+          seen.merges++;
+          if (seen.refuse-- > 0) return json(405, { message: 'Pull Request is not mergeable' });
+          if (JSON.parse(body).sha !== g(bare, ['rev-parse', pr.head])) return json(409, { message: 'Head branch was modified' });
+          mergeIn(pr); return json(200, { merged: true });
+        }
+        if (/\/issues\/\d+\/labels$/.test(u.pathname)) { seen.labels.push(JSON.parse(body)); return json(200, []); }
       }
       json(404, {});
     });
@@ -112,12 +125,14 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
     assert.match(first.out, /○ PR：https:\/\/github\.example\.invalid\/pull\/101/, first.out);
     assert.match(first.out, /写真 p1：AIの写真チェックが行われていません（未実施）/, first.out);
     assert.match(first.out, /画質の補正：/, first.out);
+    assert.match(first.out, /署名が一致しません/, first.out);
     assert.ok(!first.out.includes(OWNER), 'ログに承認者のメールアドレスが出ている');
     assert.ok(!first.out.includes(HMAC_KEY), 'ログに鍵が出ている');
 
     // 作業用ブランチ：送り先にあり、main は変わっていない
     const branch = 'work/case-e2e0c0de-v3';
     assert.ok(g(bare, ['branch', '--list', branch]), '作業用ブランチが送られていない');
+    assert.ok(!g(bare, ['branch', '--list', 'work/case-e2ef0f0f-v3']), '偽の公開セットのブランチがある');
     assert.ok(!g(bare, ['branch', '--list', 'work/case-e2ebad01-v3']), '止めた公開セットのブランチがある');
     assert.equal(g(bare, ['rev-parse', 'main']), g(site, ['rev-parse', 'main']), 'main が変わっている');
     const diff = g(bare, ['diff', '--name-only', `main...${branch}`]).split('\n');
@@ -155,11 +170,12 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
     assert.equal(seen.prs[0].base, 'main');
     assert.match(seen.prs[0].body, /https:\/\/work-case-e2e0c0de-v3\.oshisuma-site\.pages\.dev\/repair\/cases\//);
     assert.match(seen.prs[0].body, /GitHub アプリで承認して統合/);
+    assert.match(seen.prs[0].body, /<summary>Instagram<\/summary>[\s\S]*<summary>note<\/summary>[\s\S]*<summary>アメブロ<\/summary>/);
     assert.deepEqual(seen.labels, [{ labels: ['case-auto'] }]);
     // 記録用ブランチ：ファイルIDと結果だけ（メール・記事の中身なし）
     const state = JSON.parse(g(bare, ['show', 'case-handoff-state:state.json']));
     const recs = Object.values(state.sets);
-    assert.deepEqual(recs.map((r) => r.result).sort(), ['pr', 'stopped']);
+    assert.deepEqual(recs.map((r) => r.result).sort(), ['pr', 'stopped', 'stopped']);
     const stateText = JSON.stringify(state);
     assert.ok(!stateText.includes(OWNER) && !stateText.includes('電池の減り'), '記録に管理用の情報');
 
@@ -169,13 +185,30 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
     assert.match(second.out, /新しいもの 0件/);
     assert.equal(seen.prs.length, 1);
 
-    // 6) 鍵が違う（承認画面が作ったものではない）公開セットは止める
-    files.push({ id: 'FILEforged0003', name: 'R-20261123-e2ef0f0f-v3-cccccccc-set.json', body: Buffer.from(JSON.stringify(fakeSet(fakeReport({ reportId: 'R-20261123-e2ef0f0f', slugDate: '2026-11-21' }), photos, { key: 'forged-key' }))) });
-    const third = await runNode(site, ['tools/cases/cloud-handoff.mjs', '--no-wait'], env);
-    assert.equal(third.code, 1, third.out);
-    assert.match(third.out, /署名が一致しません/);
+    // 6) 確認待ちの PR があるうちは、次の記事を作らない（承認1回での公開はオフのまま）
+    assert.equal(seen.merges, 0, 'オフなのに統合しようとした');
+    files.push({ id: 'FILEgood000004', name: 'R-20261124-e2e0aaaa-v3-dddddddd-set.json', body: Buffer.from(JSON.stringify(fakeSet(fakeReport({ reportId: 'R-20261124-e2e0aaaa', slugDate: '2026-11-24' }), photos))) });
+    const held = await runNode(site, ['tools/cases/cloud-handoff.mjs', '--no-wait'], env);
+    assert.equal(held.code, 0, held.out);
+    assert.match(held.out, /確認待ちの PR（#101）/);
     assert.equal(seen.prs.length, 1);
-    assert.ok(!g(bare, ['branch', '--list', 'work/case-e2ef0f0f-v3']));
+
+    // 7) オーナーが1件目を統合したあと、承認1回での公開をオンにする：統合を断られたら公開済みにせず、次の実行で続きから行う
+    mergeIn(seen.prs[0]);
+    const on = { ...env, CASE_AUTO_MERGE: 'on' };
+    const refused = await runNode(site, ['tools/cases/cloud-handoff.mjs', '--no-wait'], on);
+    assert.equal(refused.code, 1, refused.out);
+    assert.match(refused.out, /統合できませんでした（405/);
+    const done = await runNode(site, ['tools/cases/cloud-handoff.mjs', '--no-wait'], on);
+    assert.equal(done.code, 0, done.out);
+    assert.match(done.out, /（続きから）[\s\S]*○ 公開しました/);
+    assert.equal(seen.prs.length, 2, '続きから行うときに PR が増えた');
+    const list = g(bare, ['show', 'main:repair/cases/index.html']), top = g(bare, ['show', 'main:index.html']);
+    for (const s of ['2026-11-23-mito-iphone15-battery-replacement', '2026-11-24-mito-iphone15-battery-replacement']) { assert.equal(list.split(`<a href="/repair/cases/${s}/"`).length, 2, `一覧に1枚だけ：${s}`); assert.ok(top.includes(s), `トップに反映：${s}`); }
+    const again = await runNode(site, ['tools/cases/cloud-handoff.mjs', '--no-wait'], on);
+    assert.equal(again.code, 0, again.out);
+    assert.match(again.out, /新しいもの 0件/);
+    assert.equal(seen.merges, 2, '公開済みのものをもう一度統合しようとした');
   } finally {
     if (server) server.close();
     rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
