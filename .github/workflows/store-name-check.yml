@@ -1,0 +1,38 @@
+name: Store name check
+
+# 正式店舗名の表記の検査（ルール：docs/store-name-rules.md）。読むだけで、ファイルの変更・送信・公開はしない。秘密の設定は使わない。
+# - main へのPRと、main に入った変更のすべてで動く。違う表記があれば失敗になり、ファイルと行を表示する
+# - 修理事例の自動化（case-handoff.yml）が作るブランチは、送る前に tools/cases/run-approved.mjs の中で同じ検査をする
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-name-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  store-name:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check store name
+        run: node tools/store-name.mjs --check
+
+      - name: Test the checker
+        run: node --test tools/cases/test/store-name.test.mjs

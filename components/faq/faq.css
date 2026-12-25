@@ -1,0 +1,31 @@
+/* よくある質問（FAQ）の共通デザイン（全ページ共通・基準はトップページ）。docs/faq-rules.md
+   ここを直して tools/update-all.mjs を実行すると、index.html と repair/repair.css の目印の間に反映される */
+.faqItem{background:#fff;border-bottom:1px solid rgba(15,43,70,.1);padding:18px 10px;cursor:pointer;transition:background .25s ease,border-color .25s ease}
+.faqItem>summary{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;font-size:16.5px;font-weight:600;line-height:1.55;color:#0F2B46}
+.faqItem>summary::-webkit-details-marker{display:none}
+.faqMark{flex:0 0 auto;align-self:flex-start;color:#FF6A00;font-family:'Archivo Black',sans-serif;font-size:16px;line-height:1.55}
+.faqQ{flex:1;transition:color .25s ease}
+.faqIcon{flex:0 0 auto;width:22px;margin-left:8px;text-align:center;font-size:22px;font-weight:700;color:#FF6A00;line-height:1;transition:color .25s ease}
+.faqMinus,.faqItem[open] .faqPlus{display:none}
+.faqPlus,.faqItem[open] .faqMinus{display:inline}
+.faqItem>.faqA{margin:10px 44px 0 30px;font-size:15px;line-height:1.75;color:#34404C;font-weight:500}
+.faqItem[open]>.faqA{animation:faq-open .25s ease}
+@keyframes faq-open{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* 背景色：通常＝白／マウスを合わせたとき＝ごく薄いオレンジ／回答を開いたとき＝薄いオレンジ（順番を変えない） */
+@media(hover:hover){.faqItem:hover{background:#FFFAF5}}
+.faqItem[open]{background:#FFF3E8}
+#faq-body,.faq-section .faq,.faq-section .faq-more-actions{max-width:900px;margin-left:0}
+#faq-list,.faq-section .faq{border-top:1px solid rgba(15,43,70,.1)}
+.faq-section .faq{margin-top:28px}
+#faq-more,.faq-more-clip{display:grid;grid-template-rows:0fr;opacity:0;overflow:hidden;transition:grid-template-rows .45s ease,opacity .35s ease}
+#faq-more.open,.faq-more-clip.open{grid-template-rows:1fr;opacity:1}
+.faq-more-inner{min-height:0;overflow:hidden}
+.hv-faq-more,.faq-more-toggle{display:inline-flex;align-items:center;align-self:flex-start;gap:8px;height:44px;margin-top:20px;padding:0 20px;border:1.5px solid #FF6A00;border-radius:999px;background:#fff;color:#0F2B46;font-family:inherit;font-weight:800;font-size:14.5px;line-height:normal;cursor:pointer}
+.hv-faq-more:hover,.faq-more-toggle:hover{background:#FFF6EE}
+@media(min-width:1024px){
+  .faqItem{padding:21px 8px}
+  .faqItem>summary{font-size:17.5px}
+  .faqItem>.faqA{font-size:15.5px}
+  #faq-body,.faq-section .faq,.faq-section .faq-more-actions{margin-left:clamp(40px,6vw,96px)}
+}
+@media(prefers-reduced-motion:reduce){.faqItem,.faqItem *,.faqItem[open]>.faqA,.faq-more-clip{animation:none;transition:none}}
