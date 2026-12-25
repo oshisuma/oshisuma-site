@@ -173,6 +173,7 @@
      行き先の位置を移動中も毎回測り直すので、途中で文字や画像の読み込みにより高さが変わっても、見出しの位置に止まる。
      着いたあとも少しの間だけ位置を見直す。お客様が画面に触れたら、すぐに止めて操作を優先する */
   var travel = null; // 移動中の行き先 { id }
+  var showChip = null; // 丸型ナビで、行き先のボタンを中央に出す処理（下のセクションナビで設定）
   function stopTravel() {
     if (!travel) return;
     travel = null;
@@ -182,6 +183,7 @@
   function travelTo(target, id) {
     stopTravel();
     var root = document.documentElement, me = travel = { id: id };
+    if (showChip) showChip(id);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function goal() {
       if (!target) return 0;
@@ -573,15 +575,17 @@
     var fadeR = $('#sec-fade-r');
     if (!bar || !track) return;
 
-    var secRaf = null, dragging = false, shown = null, followTimer = 0, slide = 0;
+    var secRaf = null, dragging = false, shown = null, current = null, held = false, followTimer = 0, slide = 0;
 
     // 選択中のボタンを中央へ寄せる。ページが動いている間は寄せない（指の下でボタンが動き、別のボタンを押してしまうため）
-    function center(id) {
+    // now＝ボタンを押したとき。続けて別のボタンを押せるように、動かさずその場で切り替える
+    function center(id, now) {
       var a = id && $('a[data-sec="' + id + '"]', track);
-      if (!a || dragging || id === shown) return;
+      if (!a || dragging || (id === shown && !now)) return;
       shown = id;
       var x0 = track.scrollLeft, t0 = performance.now(), me = ++slide;
       var x1 = Math.max(0, Math.min(a.offsetLeft - track.clientWidth / 2 + a.offsetWidth / 2, track.scrollWidth - track.clientWidth));
+      if (now) { track.scrollLeft = x1; return; }
       requestAnimationFrame(function step(now) {
         if (me !== slide) return;
         var t = Math.min(1, Math.max(0, (now - t0) / 200));
@@ -589,8 +593,16 @@
         if (t < 1) requestAnimationFrame(step);
       });
     }
-    function holdTrack() { slide++; clearTimeout(followTimer); }
-    ['touchstart', 'pointerdown', 'wheel'].forEach(function (t) { track.addEventListener(t, holdTrack, { passive: true }); });
+    showChip = function (id) { clearTimeout(followTimer); center(id, true); };
+    // ページが止まってから、いまのセクションのボタンを中央へ
+    function follow(wait) {
+      clearTimeout(followTimer);
+      if (!held && !travel) followTimer = setTimeout(function () { center(current); }, wait);
+    }
+    // 指がボタンの列に触れている間は、列を動かさない（離すまでに動くと、別のボタンを押してしまうため）
+    ['touchstart', 'pointerdown'].forEach(function (t) { track.addEventListener(t, function () { held = true; slide++; clearTimeout(followTimer); }, { passive: true }); });
+    ['touchend', 'touchcancel', 'pointerup'].forEach(function (t) { window.addEventListener(t, function () { if (held) { held = false; follow(500); } }, { passive: true }); });
+    track.addEventListener('wheel', function () { slide++; clearTimeout(followTimer); }, { passive: true });
 
     function onScroll() {
       if (secRaf) return;
@@ -617,9 +629,8 @@
         $all('a[data-sec]', track).forEach(function (a) {
           a.classList.toggle('active', a.getAttribute('data-sec') === active);
         });
-        clearTimeout(followTimer);
-        if (travel) center(active);
-        else followTimer = setTimeout(function () { center(active); }, 180);
+        current = active;
+        follow(180);
         // 「トップ」（スマホ）は、まだどのセクションにも入っていない＝HERO 表示中に選択状態
         var topChipEl = $('#sec-top');
         if (topChipEl) topChipEl.classList.toggle('active', !active);
