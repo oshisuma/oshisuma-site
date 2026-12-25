@@ -43,6 +43,7 @@ test('改行の区切り：文章を変えず、何度実行しても同じ', ()
   const a = phraseHtml(src); assert.equal(phraseHtml(a), a); assert.equal(stripPhrase(a), src); assert.ok(a.includes('<wbr/>')); assert.ok(a.includes('<p>口コミの原文はそのままです。</p>'));
 });
 test('改行の区切り：店名・英数字・短い語の途中では分けない', () => {
+  assert.ok(boundaries('ひたちなか市からご来店のお客様').every((i) => i >= 6));
   const t = 'オシエテスマホ+茨城町本店でiPhone 16 Proのお問い合わせを', cut = boundaries(t).map((i) => t.slice(0, i));
   for (const w of ['オシエテスマホ+茨城町本店', 'お問い合わせ', 'iPhone']) { const at = t.indexOf(w); assert.ok(!cut.some((x) => x.length > at && x.length < at + w.length), w); }
 });
