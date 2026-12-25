@@ -29,7 +29,7 @@
 .at-cards p{margin:0;font-size:16px;line-height:1.8;color:#34404C}
 .at-source{margin:18px 0 0;font-size:14px;line-height:1.8;color:#4A5663}
 .at-source a{color:#0F2B46;text-decoration:underline;text-underline-offset:3px}
-.area-top .area-info dd{word-break:normal;text-wrap:wrap}
+.area-top .area-info dd{text-wrap:wrap}
 
 .at-sec{background:#fff;border-top:1px solid rgba(15,43,70,.08);padding:clamp(44px,6vw,84px) clamp(16px,4vw,64px)}
 .at-sec.at-warm{background:#FFFBF4}
@@ -51,6 +51,8 @@
 .area-top .area-info{margin:0}
 .area-top .area-info dd{font-size:16px;line-height:1.75}
 .area-top .area-cases{margin-top:0}
+.at-cases .at-sub{margin-top:0}
+.at-cases .at-note{margin:-6px 0 18px}
 .area-top .area-route{margin:8px 0 0}
 
 @media(max-width:900px){.at-guide,.at-visit{grid-template-columns:1fr}}

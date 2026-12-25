@@ -2,6 +2,7 @@
 // 正しい値は content/areas/areas.json の store。tools/build-area-pages.mjs から呼ばれる。
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { stripPhrase } from './phrase.mjs';
 
 export function checkStore(root, store) {
   const cases = readdirSync(path.join(root, 'repair/cases'), { withFileTypes: true }).filter((d) => d.isDirectory() && /^\d{4}-/.test(d.name)).map((d) => `repair/cases/${d.name}/index.html`);
@@ -16,7 +17,7 @@ export function checkStore(root, store) {
     ['LINE', /href="(https:\/\/lin\.ee\/[^"]*)"/g, store.line]
   ];
   return files.flatMap((f) => {
-    const s = readFileSync(path.join(root, f), 'utf8');
+    const s = stripPhrase(readFileSync(path.join(root, f), 'utf8'));
     return rules.flatMap(([name, re, want]) => [...new Set([...s.matchAll(re)].map((m) => m[1]))].filter((v) => v !== want && !(name === '定休日' && want.startsWith(v))).map((v) => `${f}：${name}が「${v}」です（正しい値「${want}」）`));
   });
 }

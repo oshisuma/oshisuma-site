@@ -10,6 +10,7 @@
 | 地域ページ・文章・道路案内 | [docs/area-page-rules.md](docs/area-page-rules.md)、[docs/area-pages.md](docs/area-pages.md) |
 | よくある質問 | [docs/faq-rules.md](docs/faq-rules.md) |
 | 電話・LINEのボタン | [docs/contact-button-rules.md](docs/contact-button-rules.md) |
+| 改行（文章を足す・直すとき） | [docs/line-break-rules.md](docs/line-break-rules.md) |
 | Googleマップのボタン | [docs/map-button-rules.md](docs/map-button-rules.md) |
 | 修理事例 | [docs/case-writing-rules.md](docs/case-writing-rules.md)、[docs/case-automation.md](docs/case-automation.md) |
 | お客様向けのすべての文章（敬語・サービス案内） | [docs/area-page-rules.md](docs/area-page-rules.md) の10章 |

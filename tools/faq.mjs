@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { stripPhrase } from './phrase.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 1件分の形。q・a はエスケープ済みのHTML、name を同じにすると1件ずつ開く
@@ -14,7 +15,7 @@ export const faqItem = (q, a, name) => `<details class="faqItem" name="${name}">
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check'), problems = [], changed = [];
-  const read = (f) => readFileSync(path.join(root, f), 'utf8');
+  const read = (f) => stripPhrase(readFileSync(path.join(root, f), 'utf8')); // 改行の区切りは、あとで phrase.mjs が入れ直す
   const css = read('components/faq/faq.css').replace(/\r\n/g, '\n').replace(/^\/\*[\s\S]*?\*\/\n/, '').trim();
   const START = '/* faq:start（編集は components/faq/faq.css で） */', END = '/* faq:end */';
   const withCss = (s, first) => {

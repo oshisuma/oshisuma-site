@@ -15,6 +15,8 @@ import { ROOT } from '../lib.mjs';
 import { findBrowser, startBrowser } from '../browser.mjs';
 import { scanMetadata } from '../photos.mjs';
 import { emailHash } from '../handoff.mjs';
+import { stripPhrase } from '../../phrase.mjs';
+import { withoutCaseBlocks } from '../../case-pages.mjs';
 import { fakeReport, fakeSet, fakePhotos, OWNER, HMAC_KEY } from './fixture.mjs';
 
 const hasBrowser = (() => { try { findBrowser(); return true; } catch { return false; } })();
@@ -122,10 +124,17 @@ test('クラウド受け渡し：架空の公開セットから、作業用ブ�
     const slug = good.candidates[0].report.drafts.hp.slug;
     assert.ok(diff.includes(`repair/cases/${slug}/index.html`));
     assert.ok(diff.includes('repair/cases/index.html') && diff.includes('sitemap.xml'));
+    // 関係するページにも反映されている（トップ・機種別・地域別。記事は1件1ページのまま）
+    assert.ok(diff.includes('index.html'), 'トップに反映されていない');
+    assert.ok(diff.some((f) => /^area\/[a-z-]+\/index\.html$/.test(f)), '地域ページに反映されていない');
+    assert.match(g(bare, ['show', `${branch}:index.html`]), new RegExp(`id="cases-grid"[\\s\\S]*/repair/cases/${slug}/`), 'トップから記事へのリンクがない');
     const images = diff.filter((f) => f.startsWith('repair/cases/images/'));
     assert.equal(images.length, 10, images.join(','));                          // 2枚 ×（記事 jpg/webp・一覧 jpg/webp・Google 用）
     for (const f of images) assert.match(f, /^repair\/cases\/images\/mito-iphone-15-battery-replacement-0[12](-card|-gbp)?\.(jpg|webp)$/);   // SEO 向けの名前
-    for (const f of diff) assert.match(f, /^(repair\/cases\/|sitemap\.xml$|content\/case-reports\/(published|photo-privacy)\/R-20261123-e2e0c0de\.json$|content\/case-reports\/_logs\/publish\.jsonl$)/, `予定外のファイル：${f}`);
+    const reflected = diff.filter((f) => /^(?:index\.html|repair\/(?:iphone|android|ipad|switch|board)\/index\.html|area\/[a-z-]+\/index\.html)$/.test(f));
+    const rest = (b, f) => withoutCaseBlocks(stripPhrase(g(bare, ['show', `${b}:${f}`]).replace(/\r\n/g, '\n')));
+    for (const f of reflected) assert.equal(rest(branch, f), rest('main', f), `修理事例の欄以外が変わっている：${f}`);
+    for (const f of diff.filter((x) => !reflected.includes(x))) assert.match(f, /^(repair\/cases\/|sitemap\.xml$|content\/case-reports\/(published|photo-privacy)\/R-20261123-e2e0c0de\.json$|content\/case-reports\/_logs\/publish\.jsonl$)/, `予定外のファイル：${f}`);
     // 公開用の画像：撮影情報なし・元の写真そのものではない・重さの上限内
     const originals = [photos.p1, photos.p2].map((x) => x.toString('base64'));
     for (const f of images) {

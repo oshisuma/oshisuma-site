@@ -3,7 +3,7 @@
 // - 地域ごとの文章：content/areas/areas.json ／ 基板修理の文章：content/areas/board.json
 // - ヘッダー・電話とLINEのボタン・店舗情報・フッター：repair/index.html からそのまま読み込む（営業時間などはそちらを直して再実行）
 // - 口コミ・よくある質問：index.html に掲載済みの文章をそのまま読み込む（ここで新しく作らない）
-// - 修理事例：repair/cases/index.html のカードを読み込む。公開後に事例が増えた分は area/cases.js が表示時に反映する
+// - 修理事例：tools/case-pages.mjs が、一覧（repair/cases/index.html）から、地域固有の事例と全地域の最新事例を分けて作る
 // - 地域ページは、トップページの内容を取り込んだ「地域別トップページ」にする（tools/area-top.mjs）
 // 書き込むのは area/・repair/board/ と sitemap.xml の該当行だけ。通信・公開はしない。
 // 確認だけ：node tools/build-area-pages.mjs --check（ファイルを変えずに、更新忘れ・分類もれ・店舗情報の違いを知らせる）
@@ -15,21 +15,24 @@ import { routeButton as mapRouteButton } from './map-buttons.mjs';
 import { faqItem } from './faq.mjs';
 import { checkStore } from './check-store.mjs';
 import { STORE_NAME, withStoreName } from './store-name.mjs';
+import { stripPhrase, phraseHtml } from './phrase.mjs';
+import { loadCases, areaCases, boardCases } from './case-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (f) => readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
+const raw = (f) => readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
+const read = (f) => stripPhrase(raw(f)); // 改行の区切り（<wbr/>）は、書き出すときに入れ直す
 const CHECK = process.argv.includes('--check');
 const output = new Map(); // すべて作り終えてから、変わったファイルだけをまとめて書き込む（途中で止まったら何も変えない）
-const write = (f, s) => output.set(f, s);
+const write = (f, s) => output.set(f, f.endsWith('.html') ? phraseHtml(s) : s);
 const pick = (src, re, name) => { const m = src.match(re); if (!m) throw new Error(`「${name}」が見つかりません。元のページの構造を確認してください。`); return m[1] ?? m[0]; };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ld = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
 const SITE = 'https://oshisuma.jp';
-const VERSION = '20261224c';
+const VERSION = '20261225a';
 const hub = read('repair/index.html');
 const home = read('index.html');
-const caseList = read('repair/cases/index.html');
+const caseData = loadCases();
 const { store, areas } = JSON.parse(withStoreName(read('content/areas/areas.json')));
 const board = JSON.parse(withStoreName(read('content/areas/board.json')));
 const bySlug = new Map(areas.map((a) => [a.slug, a]));
@@ -46,13 +49,6 @@ const mapUrl = pick(tail, /href="(https:\/\/www\.google\.com\/maps\/dir\/[^"]*)"
 const homeLd = JSON.parse(pick(home, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/, 'トップの構造化データ'));
 const homeFaq = new Map(homeLd['@graph'].find((x) => x['@type'] === 'FAQPage').mainEntity.map((q) => [q.name, q.acceptedAnswer.text]));
 const faqOf = (q) => { if (!homeFaq.has(q)) throw new Error(`トップのよくある質問に「${q}」がありません。`); return [q, homeFaq.get(q)]; };
-
-// 公開済みの修理事例カード（見出しは、このページの構成に合わせて h3 にする）
-const cards = (caseList.match(/ {4}<article class="case-list-card">[\s\S]*?<\/article>\n/g) || []).map((html) => ({
-  html: html.replace(/<(\/?)h2>/g, '<$1h3>'),
-  area: (html.match(/<div class="case-list-meta">[\s\S]*?<span>([^<]*)<\/span><\/div>/) || [])[1] || ''
-}));
-if (!cards.length) throw new Error('修理事例のカードが見つかりません。');
 
 // ---------------------------------------------------------------- 部品
 const PHOTOS = {
@@ -105,12 +101,6 @@ ${tail.replace('</body></html>', `${scripts}</body></html>\n`)}`;
 
 const boardCard = `<article class="card hub-device-card"><p class="small-label">BOARD REPAIR</p><h3>基板修理</h3><p>電源が入らない、充電できない、部品を交換しても改善しない症状など。基板の故障が疑われる端末の診断・修理をご相談ください。</p><p style="margin-top:18px"><a class="btn ghost repair-menu-link" href="/repair/board/">詳しい修理を見る →</a></p></article>`;
 
-// 事例：その地域の事例を先に、残りは新しい順。どの地域の事例かはカードに表示される
-const caseHtml = (area) => {
-  const own = cards.filter((c) => c.area === area);
-  return [...own, ...cards.filter((c) => c.area !== area)].slice(0, 3).map((c) => c.html).join('');
-};
-
 function full(u) { return SITE + u; }
 
 function listPage() {
@@ -131,7 +121,6 @@ function listPage() {
 
 function boardPage() {
   const b = board;
-  const own = cards.filter((c) => c.html.includes('基板'));
   const flow = `<div class="steps">${b.flow.map(([t, d], i) => `<div class="step"><b>STEP ${i + 1}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div>`;
   const faq = [...b.faq, ...b.homeFaq.map(faqOf)];
   const main = section('board-about', '01 / 基板修理とは', b.about.title, `<div class="area-guide"><div class="area-text">${paras(b.about.text)}</div><figure class="area-photo area-photo-tall"><img src="/optimized/uploads/smartphone-circuit-board-closeup.webp" width="448" height="336" loading="lazy" decoding="async" alt="スマートフォンの内部に見える緑色の基板と、その上に並ぶ小さな電子部品"></figure></div>`)
@@ -141,7 +130,7 @@ function boardPage() {
     + section('board-devices', '05 / ご相談いただける端末', b.devices.title, `<p class="intro">${esc(b.devices.intro)}</p><div class="cards">${deviceCards.join('')}</div>`, 'repair-hub-services')
     + section('board-notes', '06 / ご確認ください', b.notes.title, plainCards(b.notes.items), 'conditions-section')
     // 基板修理の事例は、公開済みの一覧に「基板」の事例ができるまで表示しない
-    + section('board-cases', '修理事例', '基板修理の事例', `<div class="area-cases" data-case-keyword="基板">\n${own.slice(0, 3).map((c) => c.html).join('')}</div>`).replace('<section ', own.length ? '<section ' : '<section hidden ')
+    + boardCases(caseData)
     + section('board-area', '07 / 対応地域', b.area.title, `<div class="area-access-box"><div class="area-text">${paras(b.area.text)}</div>${routeButton}</div>${links([...areas.map((a) => [`/area/${a.slug}/`, a.name]), ['/area/', '対応地域の一覧']])}`)
     + section('board-faq', '08 / よくあるご質問', '基板修理でよく聞かれること', faqHtml(faq), 'faq-section');
   return page({
@@ -150,12 +139,11 @@ function boardPage() {
     graph: [
       { '@type': 'Service', '@id': `${SITE}/repair/board/#service`, name: 'スマホ・iPad・Switchの基板修理', serviceType: '基板修理', description: b.description, provider: { '@id': `${SITE}/#store` }, areaServed: { '@type': 'AdministrativeArea', name: '茨城県' }, url: `${SITE}/repair/board/` },
       { '@type': 'FAQPage', '@id': `${SITE}/repair/board/#faq`, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
-    ],
-    scripts: `<script src="/area/cases.js?v=${VERSION}" defer></script>`
+    ]
   });
 }
 
-const areaTop = createAreaTop({ home, extraCss: read('components/area-top/area-top.css'), store, areas, mapUrl, caseHtml, areaVersion: VERSION, site: SITE });
+const areaTop = createAreaTop({ home, extraCss: read('components/area-top/area-top.css'), store, areas, mapUrl, areaCases: (name) => areaCases(caseData, name), areaVersion: VERSION, site: SITE });
 write('area/top.css', areaTop.css);
 write('area/top.js', areaTop.js);
 for (const a of areas) write(`area/${a.slug}/index.html`, areaTop.render(a, photo(PHOTO_FOR[a.slug])));
@@ -171,7 +159,7 @@ if (add.length) { map = map.replace(anchor, add.join('') + anchor); write('sitem
 
 // ---------------------------------------------------------------- 確認と書き込み
 const problems = checkStore(root, store);
-const stale = [...output].filter(([f, s]) => !existsSync(path.join(root, f)) || read(f) !== s).map(([f]) => f);
+const stale = [...output].filter(([f, s]) => !existsSync(path.join(root, f)) || raw(f) !== s).map(([f]) => f);
 if (CHECK) {
   console.log(`セクションの構成（地域別トップページ）\n  ${areaTop.summary.join('\n  ')}`);
   if (stale.length) console.log(`更新忘れ：次のページが古いままです。node tools/build-area-pages.mjs を実行してください。\n  ${stale.join('\n  ')}`);

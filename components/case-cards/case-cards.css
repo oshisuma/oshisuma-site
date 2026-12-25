@@ -1,0 +1,22 @@
+/* 修理事例カード（地域ページ・修理ページ・記事の関連事例で共通）。HTMLは tools/case-pages.mjs が作る */
+.area-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,26px);margin-top:26px}
+.area-cases .case-list-card{border:1px solid #e3e8ee;border-radius:16px;background:#fff;overflow:hidden}
+.area-cases a.case-list-link:hover{box-shadow:0 10px 26px rgba(15,43,70,.08)}
+.area-cases .case-list-link{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
+.area-cases a.case-list-link:focus-visible{outline:3px solid #ff6a00;outline-offset:-3px}
+.area-cases .case-list-image{aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid #e3e8ee}
+.area-cases .case-list-image img{display:block;width:100%;height:100%;object-fit:cover}
+.area-cases .case-list-body{display:flex;flex-direction:column;gap:9px;flex:1;padding:20px 22px}
+.area-cases .case-list-meta{display:flex;flex-wrap:wrap;gap:7px;font-size:14.5px;font-weight:800;color:#536273}
+.area-cases .case-list-title{margin:0;font-size:21px;line-height:1.45;font-weight:900;color:#0f2b46}
+.area-cases .case-title-device,.area-cases .case-title-service{display:block;font-size:inherit;line-height:inherit}
+.area-cases .case-list-body p{flex:1;margin:0;font-size:16px;line-height:1.75;color:#3b4c5b}
+.area-cases .case-list-more{font-size:16px;font-weight:900;color:#0f2b46;text-decoration:underline;text-decoration-color:#ff6a00;text-decoration-thickness:2px;text-underline-offset:5px}
+.repair-cases-more{margin-top:24px}
+.case-related{margin:clamp(30px,5vw,48px) 0}
+.case-related h2{margin:0;font-size:clamp(20px,2.4vw,25px);line-height:1.5;font-weight:900;color:#0f2b46}
+.case-related .area-cases+h2{margin-top:clamp(28px,4vw,40px)}
+.case-related-links{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.case-related-link{display:inline-flex;align-items:center;min-height:48px;padding:6px 20px;border:1.5px solid #ffc59a;border-radius:999px;background:#fff;color:#0f2b46;font-size:16px;font-weight:800;text-decoration:none}
+@media(max-width:960px){.area-cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.area-cases{grid-template-columns:1fr}.case-related-links{flex-direction:column}.case-related-link{justify-content:center}}

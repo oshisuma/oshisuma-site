@@ -10,6 +10,8 @@ import {
   MIN_PHOTOS, MAX_PHOTOS, SIZE_LIMITS, GBP_MIN_BYTES, FILE_NAME_RE, scanMetadata, isPublishable
 } from './photos.mjs';
 import { fixStoreName } from '../store-name.mjs';
+import { stripPhrase } from '../phrase.mjs';
+import { withoutCaseBlocks } from '../case-pages.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://oshisuma.jp';
@@ -22,10 +24,12 @@ export const PREVIEW_DIR = 'repair/cases/_preview';
 // 店舗の所在地。本文に出てもよい市町村（お客様の地域とは別）
 export const STORE_AREA = '茨城町';
 // 本文に出てきたら、報告の地域と一致しているかを確かめる市町村名
-export const KNOWN_AREAS = [
+// 地域ページを足すと（content/areas/areas.json）、ここにも自動で加わる
+export const KNOWN_AREAS = [...new Set([
   '水戸市', '茨城町', '大洗町', 'ひたちなか市', '鉾田市', '笠間市', '小美玉市', '那珂市',
-  '城里町', '石岡市', '行方市', '東海村', '日立市', '常陸大宮市', '筑西市', '土浦市', 'つくば市'
-];
+  '城里町', '石岡市', '行方市', '東海村', '日立市', '常陸大宮市', '筑西市', '土浦市', 'つくば市',
+  ...JSON.parse(readFileSync(new URL('../../content/areas/areas.json', import.meta.url), 'utf8')).areas.map((a) => a.name)
+])];
 
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -52,7 +56,8 @@ const SLOTS = [
 
 // 公開済み記事から、記事ごとに変わる部分を目印に置き換えた「外枠」を作る
 export function loadShell(html = readText(REFERENCE_ARTICLE)) {
-  let shell = html.replace(/\r\n/g, '\n');
+  // 関連リンク・構造化データ・改行の区切りは、公開処理のあとに case-pages.mjs が記事ごとに入れる
+  let shell = withoutCaseBlocks(stripPhrase(html.replace(/\r\n/g, '\n')));
   for (const [name, re] of SLOTS) {
     const all = shell.match(new RegExp(re.source, 'g')) || [];
     if (all.length !== 1) {
