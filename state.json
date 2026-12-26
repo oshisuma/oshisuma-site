@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "sets": {
+    "1QBBR3u3DowLUOkwNFGFCZ5ZeAyR_88il:aa4547926e2559afdc038f6e4bf8905f": {
+      "file": "R-20261220-e86f4a5c-v2-7cae5d96-set.json",
+      "at": "2026-12-26T15:37:47.325Z",
+      "result": "stopped",
+      "reason": "写真 p1・p2・p3 にはAIの警告があり、オーナーの確認の記録がありません（承認画面で確認してください）。"
+    }
+  }
+}
