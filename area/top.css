@@ -126,3 +126,7 @@ html{scroll-behavior:smooth;scroll-padding-top:108px}#sec-nav-track::-webkit-scr
 }
 /* 4枚のときは、1枚だけ余らないよう2列にする */
 @media(min-width:760px){.area-top .at-cards:has(> li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 地域ページだけ、実際の見出し幅に合わせて各行を収める */
+.area-top #hero-heading{container-type:inline-size}
+body.area-top #hero-heading>span:first-child{font-size:clamp(16px,7.7cqw,42px)!important;line-height:1.32!important;letter-spacing:0!important;white-space:normal}
